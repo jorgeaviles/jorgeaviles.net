@@ -49,6 +49,22 @@ const research = await getPublishedEntries('research');
       </div>
     </div>
     <WorkList entries={work} expanded />
+    <article class="research-entry">
+      <div class="research-meta">
+        <span class="mono-label">AI tools</span>
+      </div>
+      <div>
+        <h3>
+          <a href="/mcp/">
+            Portfolio MCP server <Arrow />
+          </a>
+        </h3>
+        <p>
+          I built four read-only tools that let AI applications search my work
+          and return passages with links to the original case studies.
+        </p>
+      </div>
+    </article>
   </section>
   <section
     id="experience"
@@ -85,10 +101,7 @@ const research = await getPublishedEntries('research');
         </div>
       </article>
     ))}
-    <p class="section-footnote">
-      <a href="/ask/">Ask about my work</a> or
-      <a href="/mcp/">explore the portfolio MCP server</a>.
-    </p>
+
     <p class="section-footnote">
       For a separate hands-on example with independently fabricated data,{' '}
       <a href="/lab/">explore the machine-learning Lab</a>.
