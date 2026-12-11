@@ -142,9 +142,7 @@ export default function PortfolioAssistant({
       {result && (
         <section className="assistant-result" aria-labelledby="answer-heading">
           <h2 ref={resultHeading} id="answer-heading" tabIndex={-1}>
-            {result.status === 'answered'
-              ? 'Answer'
-              : 'No supported answer'}
+            {result.status === 'answered' ? 'Answer' : 'No supported answer'}
           </h2>
           {result.sentences ? (
             <p>
