@@ -75,11 +75,11 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
       : 'Tab',
   );
   await expect(
-    page.getByRole('button', { name: 'Ask a question', exact: true }),
+    page.getByRole('button', { name: 'Get answer', exact: true }),
   ).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(
-    page.getByRole('heading', { name: 'From the public sources' }),
+    page.getByRole('heading', { name: 'Answer' }),
   ).toBeFocused();
   await expect(page.getByText(answer.answer)).toBeVisible();
   await expect(
@@ -98,7 +98,7 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   await expect(page.getByLabel('Your question')).toHaveValue('');
   await expect(page.getByLabel('Your question')).toBeFocused();
   await expect(
-    page.getByRole('heading', { name: 'From the public sources' }),
+    page.getByRole('heading', { name: 'Answer' }),
   ).toHaveCount(0);
 });
 test('unsupported questions have a clear fallback and no invented source links', async ({
@@ -114,7 +114,7 @@ test('unsupported questions have a clear fallback and no invented source links',
   await ready(page);
   await page.getByLabel('Your question').fill('What is the weather on Mars?');
   await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
+    .getByRole('button', { name: 'Get answer', exact: true })
     .click();
   await expect(
     page.getByRole('heading', { name: 'No supported answer' }),
@@ -132,7 +132,7 @@ test('rate limits and quota failures never automatically retry or bypass cooldow
   await ready(page);
   await page.getByLabel('Your question').fill('Describe the Audit Portal.');
   await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
+    .getByRole('button', { name: 'Get answer', exact: true })
     .click();
   await expect(page.getByRole('status')).toContainText('request limit');
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
@@ -144,13 +144,13 @@ test('rate limits and quota failures never automatically retry or bypass cooldow
   expect(requests).toHaveLength(1);
   await page.clock.fastForward(31_000);
   await expect(
-    page.getByRole('button', { name: 'Ask a question', exact: true }),
+    page.getByRole('button', { name: 'Get answer', exact: true }),
   ).toBeEnabled();
   expect(requests).toHaveLength(1);
   await page.unroute(endpoint);
   const later = await mock(page, answer, 503);
   await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
+    .getByRole('button', { name: 'Get answer', exact: true })
     .click();
   await expect(page.getByRole('status')).toContainText('free allowance');
   await page.clock.fastForward(61_000);
@@ -176,7 +176,7 @@ test('rapid submissions and request timeout invoke at most one fetch', async ({
   await ready(page);
   await page.getByLabel('Your question').fill('Describe the Audit Portal.');
   await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
+    .getByRole('button', { name: 'Get answer', exact: true })
     .click();
   await page.keyboard.press('Enter');
   await expect(
@@ -198,7 +198,7 @@ test('unsafe or uncited responses are refused and drafts are not browser storage
   await ready(page);
   await page.getByLabel('Your question').fill('Describe the Audit Portal.');
   await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
+    .getByRole('button', { name: 'Get answer', exact: true })
     .click();
   await expect(page.getByRole('status')).toContainText('unavailable');
   await expect(page.getByRole('link', { name: 'Untrusted' })).toHaveCount(0);
@@ -235,10 +235,10 @@ test('conversational sentences have nearby source links and retain keyboard/mobi
     .getByLabel('Your question')
     .fill('What is the status of the machine-learning program?');
   await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
+    .getByRole('button', { name: 'Get answer', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'From the public sources' }),
+    page.getByRole('heading', { name: 'Answer' }),
   ).toBeFocused();
   await expect(
     page.getByRole('link', { name: /Source 1 for sentence/ }),
@@ -266,10 +266,10 @@ for (const caseId of ['ml-14', 'comparison-19']) {
           : 'Compare the application and data platform.',
       );
     await page
-      .getByRole('button', { name: 'Ask a question', exact: true })
+      .getByRole('button', { name: 'Get answer', exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: 'From the public sources' }),
+      page.getByRole('heading', { name: 'Answer' }),
     ).toBeFocused();
     await expect(page.locator('.assistant-citation')).toHaveCount(
       record.currentResponse.sentences!.reduce(

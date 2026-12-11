@@ -110,7 +110,7 @@ export default function PortfolioAssistant({
               ? 'Finding sources…'
               : waiting
                 ? 'Please wait before asking again'
-                : 'Ask a question'}
+                : 'Get answer'}
           </button>
           <button
             type="button"
@@ -143,7 +143,7 @@ export default function PortfolioAssistant({
         <section className="assistant-result" aria-labelledby="answer-heading">
           <h2 ref={resultHeading} id="answer-heading" tabIndex={-1}>
             {result.status === 'answered'
-              ? 'From the public sources'
+              ? 'Answer'
               : 'No supported answer'}
           </h2>
           {result.sentences ? (
@@ -190,7 +190,7 @@ export default function PortfolioAssistant({
         </section>
       )}
       <div className="assistant-suggestions" aria-label="Suggested questions">
-        <p className="eyebrow">A place to start</p>
+        <p className="eyebrow">Use an example question</p>
         <ul>
           {suggestions.map((suggestion) => (
             <li key={suggestion}>

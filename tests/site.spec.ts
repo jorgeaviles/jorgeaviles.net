@@ -106,7 +106,7 @@ test('navigation and case-study links reach their intended pages', async ({
     ['Projects', '/#projects'],
     ['Experience', '/#experience'],
     ['Education', '/#education'],
-    ['Contact', '/#contact'],
+    ['Connect', '/#contact'],
   ]) {
     await page
       .getByRole('navigation', { name: 'Main navigation' })
@@ -377,7 +377,7 @@ test('home contact invitation leads to contact choices', async ({ page }) => {
   await page.goto('/');
   await page
     .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Contact', exact: true })
+    .getByRole('link', { name: 'Connect', exact: true })
     .click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
@@ -663,7 +663,7 @@ test('recruiter, engineering, and admissions paths expose evidence without ambig
   await expect(page.locator('#education')).toContainText('2011');
   await page
     .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Contact', exact: true })
+    .getByRole('link', { name: 'Connect', exact: true })
     .click();
   await expect(page.locator('#contact a[href^="mailto:"]')).toHaveText(
     'jorge@jorgeaviles.net',
@@ -1345,7 +1345,7 @@ test('assistant sends no requests before a deliberate submission', async ({
     page.getByText('The assistant is not yet activated.', { exact: false }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: 'Ask a question', exact: true }),
+    page.getByRole('button', { name: 'Get answer', exact: true }),
   ).toBeDisabled();
   expect(apiRequests).toEqual([]);
 });
