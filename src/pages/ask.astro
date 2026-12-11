@@ -3,7 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
 import PortfolioAssistant from '../components/PortfolioAssistant';
 import { configuredEndpoint, PUBLIC_API } from '../lib/portfolio/client';
-import index from '../../workers/portfolio-api/index.json';
+import { getPortfolioIndex } from '../lib/portfolio/published-index';
+const index = await getPortfolioIndex();
 const mlProject = index.documents.find(
   (doc) => doc.id === 'machine-learning-audit-prioritization',
 );
