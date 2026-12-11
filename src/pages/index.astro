@@ -48,7 +48,6 @@ const research = await getPublishedEntries('research');
         <h2 id="selected-work">Applications, data & machine learning.</h2>
       </div>
     </div>
-    <WorkList entries={work} expanded />
     <article class="research-entry">
       <div class="research-meta">
         <span class="mono-label">AI tools</span>
@@ -65,6 +64,7 @@ const research = await getPublishedEntries('research');
         </p>
       </div>
     </article>
+    <WorkList entries={work} expanded />
   </section>
   <section
     id="experience"

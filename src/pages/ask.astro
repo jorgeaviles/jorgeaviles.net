@@ -3,6 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
 import PortfolioAssistant from '../components/PortfolioAssistant';
 import { configuredEndpoint, PUBLIC_API } from '../lib/portfolio/client';
+import index from '../../workers/portfolio-api/index.json';
+const mlProject = index.documents.find(
+  (doc) => doc.id === 'machine-learning-audit-prioritization',
+);
+const framework = mlProject?.passages.find(
+  (passage) => passage.id === 'ml-framework',
+);
+if (!mlProject || !framework)
+  throw new Error('Missing published ML framework passage');
+const mlExcerpt = {
+  status: 'answered' as const,
+  answer: framework.text,
+  references: [{ title: mlProject.title, url: mlProject.path }],
+  indexVersion: index.version,
+};
 const endpoint = configuredEndpoint(
   import.meta.env.PUBLIC_PORTFOLIO_API_URL ?? PUBLIC_API,
 );
@@ -19,7 +34,11 @@ const endpoint = configuredEndpoint(
   />
   <div class="reading-column">
     <div>
-      <PortfolioAssistant endpoint={endpoint} client:load />
+      <PortfolioAssistant
+        endpoint={endpoint}
+        mlExcerpt={mlExcerpt}
+        client:load
+      />
       <noscript>
         <p>
           Enable JavaScript to ask a question, or explore the source pages
