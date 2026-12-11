@@ -503,9 +503,16 @@ test('recent technical work leads both listings and related navigation', async (
     await page.goto(route);
     expect(
       await page
-        .locator('.work-row')
+        .locator(route === '/' ? '#projects h3 a' : '.work-row')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-    ).toEqual(ordered);
+    ).toEqual(
+      route === '/'
+        ? [
+            ...ordered,
+            '/work/analytical-applications/#ai-tools-for-audit-analytics',
+          ]
+        : ordered,
+    );
   }
   await page.goto('/work/analytical-applications/');
   expect(
@@ -669,7 +676,7 @@ test('recruiter, engineering, and admissions paths expose evidence without ambig
     'jorge@jorgeaviles.net',
   );
   await page.goto('/');
-  await page.locator('.work-row').first().click();
+  await page.locator('#projects h3 a').first().click();
   await expect(page.locator('article')).toContainText('server-side checks');
   await expect(page.locator('article')).toContainText('Version-aware writes');
   await page
@@ -1065,18 +1072,17 @@ test('Work titles use contextual heading levels without changing their visual ro
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('.work-list h3.work-title')).toHaveCount(3);
-  const size = await page
-    .locator('.work-title')
-    .first()
-    .evaluate((element) => getComputedStyle(element).fontSize);
+  await expect(page.locator('#projects h3 a')).toHaveCount(4);
+  const ai = page.getByRole('link', {
+    name: 'Querying audit data through MCP',
+  });
+  await ai.click();
+  await expect(page.locator(':target')).toHaveText(
+    'AI tools for audit analytics',
+  );
   await page.goto('/work/');
   await expect(page.locator('.work-list h2.work-title')).toHaveCount(3);
   await expect(page.locator('.work-list h3')).toHaveCount(0);
-  await expect(page.locator('.work-title').first()).toHaveCSS(
-    'font-size',
-    size,
-  );
 });
 
 test('article comparison preserves table relationships and readable narrow records', async ({

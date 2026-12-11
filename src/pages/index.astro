@@ -1,10 +1,8 @@
 ---
 import HomeExperience from '../content/home-experience.mdx';
-import EducationSection from '../components/EducationSection.astro';
 import HomeResearch from '../content/home-research.mdx';
 import HomeIntroduction from '../content/home-introduction.mdx';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkList from '../components/WorkList.astro';
 import Arrow from '../components/Arrow.astro';
 import { site } from '../config/site';
 import { getPublishedEntries } from '../lib/content';
@@ -34,6 +32,9 @@ const research = await getPublishedEntries('research');
         <a class="text-link" href="#experience">
           Experience & education <Arrow />
         </a>
+        <a class="text-link" href="#explore">
+          Try the portfolio tools <Arrow />
+        </a>
       </div>
     </div>
   </section>
@@ -42,29 +43,37 @@ const research = await getPublishedEntries('research');
     class="home-work portfolio-section"
     aria-labelledby="selected-work"
   >
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">Selected work</p>
-        <h2 id="selected-work">Applications, data & machine learning.</h2>
-      </div>
-    </div>
-    <article class="research-entry">
-      <div class="research-meta">
-        <span class="mono-label">AI tools</span>
-      </div>
-      <div>
+    <h2 id="selected-work">Selected work</h2>
+    <p class="section-lead">
+      At CPCS, I build the data platform, applications, and analytical tools
+      that support attorney-billing review.
+    </p>
+    <div class="project-grid">
+      {work.map((entry) => (
+        <article>
+          <p class="work-category">{entry.data.category}</p>
+          <h3>
+            <a href={`/work/${entry.id}/`}>
+              {entry.data.title} <Arrow />
+            </a>
+          </h3>
+          <p>{entry.data.description}</p>
+        </article>
+      ))}
+      <article>
+        <p class="work-category">AI tools</p>
         <h3>
-          <a href="/mcp/">
-            Portfolio MCP server <Arrow />
+          <a href="/work/analytical-applications/#ai-tools-for-audit-analytics">
+            Querying audit data through MCP <Arrow />
           </a>
         </h3>
         <p>
-          I built four read-only tools that let AI applications search my work
-          and return passages with links to the original case studies.
+          I built a C# server on Azure Functions that gives AI clients read-only
+          tools for answering specific analytical questions with Azure Synapse
+          data.
         </p>
-      </div>
-    </article>
-    <WorkList entries={work} expanded />
+      </article>
+    </div>
   </section>
   <section
     id="experience"
@@ -74,13 +83,35 @@ const research = await getPublishedEntries('research');
     <h2 id="experience-title">Experience</h2>
     <HomeExperience />
   </section>
-  <EducationSection />
+  <section
+    id="education"
+    class="portfolio-section"
+    aria-labelledby="education-heading"
+  >
+    <h2 id="education-heading">Education</h2>
+    <div class="background-pair">
+      <div>
+        <h3>Boston University</h3>
+        <p>
+          M.S. in Computer Science and Artificial Intelligence · Expected May
+          2028
+        </p>
+      </div>
+      <div>
+        <h3>Suffolk University</h3>
+        <p>Bachelor of Arts in Economics · 2011</p>
+      </div>
+    </div>
+    <a class="text-link" href="/about/#education">
+      Education and technical coursework <Arrow />
+    </a>
+  </section>
   <section
     id="research"
     class="portfolio-section home-research"
     aria-labelledby="research-title"
   >
-    <h2 id="research-title">Research &amp; inquiry</h2>
+    <h2 id="research-title">Research assistance</h2>
     {research.map((entry) => (
       <article class="research-entry">
         <div class="research-meta">
@@ -101,10 +132,98 @@ const research = await getPublishedEntries('research');
         </div>
       </article>
     ))}
-
-    <p class="section-footnote">
-      For a separate hands-on example with independently fabricated data,{' '}
-      <a href="/lab/">explore the machine-learning Lab</a>.
-    </p>
+  </section>
+  <section
+    id="explore"
+    class="portfolio-section"
+    aria-labelledby="explore-title"
+  >
+    <h2 id="explore-title">Explore this portfolio</h2>
+    <div class="portfolio-tools">
+      <div>
+        <h3>
+          <a href="/ask/">
+            Ask about my work <Arrow />
+          </a>
+        </h3>
+        <p>Ask a question and follow the answer back to its case study.</p>
+      </div>
+      <div>
+        <h3>
+          <a href="/mcp/">
+            Connect your AI app <Arrow />
+          </a>
+        </h3>
+        <p>
+          Use the public portfolio MCP server to search the same published work
+          from your own app.
+        </p>
+      </div>
+      <div>
+        <h3>
+          <a href="/lab/">
+            Try the machine-learning lab <Arrow />
+          </a>
+        </h3>
+        <p>
+          Explore profitability prediction with a hands-on example using
+          synthetic data.
+        </p>
+      </div>
+    </div>
   </section>
 </BaseLayout>
+
+<style>
+  .hero-links {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .section-lead {
+    max-width: 65ch;
+    margin: -12px 0 28px;
+    color: var(--muted);
+  }
+  .project-grid,
+  .background-pair,
+  .portfolio-tools {
+    display: grid;
+    gap: 24px 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .project-grid article,
+  .portfolio-tools > div {
+    border-top: 1px solid var(--line);
+    padding-block: 20px 4px;
+  }
+  .project-grid h3,
+  .portfolio-tools h3,
+  .background-pair h3 {
+    margin-block: 6px 10px;
+  }
+  .project-grid a,
+  .portfolio-tools a {
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .project-grid p,
+  .background-pair p,
+  .portfolio-tools p {
+    max-width: 60ch;
+  }
+  .background-pair {
+    margin-bottom: 24px;
+  }
+  .portfolio-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 720px) {
+    .project-grid,
+    .background-pair,
+    .portfolio-tools {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+</style>

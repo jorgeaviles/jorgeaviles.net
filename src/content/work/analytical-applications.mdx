@@ -58,6 +58,10 @@ Attachments and functioning SharePoint folder synchronization connect supporting
 
 The portal supports approximately 10 staff users in Audit & Oversight. I have observed users updating tracker details without instruction and found the interface responsive for departmental workflows. This qualitative experience informs continued interface refinement alongside departmental feedback.
 
+## AI tools for audit analytics
+
+I built a read-only C# Model Context Protocol (MCP) server on Azure Functions for the Audit Portal. An AI client can request a billing metric or look up reference context through a defined tool. The server runs the corresponding query against Azure Synapse and returns structured results. This gives the client a specific analytical operation to call without asking it to compose its own SQL.
+
 ## Proposed modeling integration
 
 The separate [machine-learning program](/work/machine-learning-audit-prioritization/) investigates predictive scores for human review prioritization. Predictive-score integration into the Portal is proposed and requires evaluation, review, and operational approval before use in reviewer workflows.
