@@ -570,6 +570,10 @@ strong {
   color: var(--green);
   text-decoration: underline;
 }
+.prose a.button {
+  color: white;
+  text-decoration: none;
+}
 .prose a.text-link {
   margin-top: 10px;
 }

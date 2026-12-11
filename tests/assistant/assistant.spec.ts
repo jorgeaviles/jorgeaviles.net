@@ -85,6 +85,27 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   await expect(page.getByLabel('Your question')).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Answer' })).toHaveCount(0);
 });
+test('the ML example cites the published passage when retrieval declines', async ({
+  page,
+}) => {
+  const requests = await mock(page, {
+    ...answer,
+    status: 'unsupported',
+    references: [],
+  });
+  await ready(page);
+  await page
+    .getByRole('button', {
+      name: 'How did Jorge use Spark ML for audit prioritization?',
+    })
+    .click();
+  const result = page.getByRole('region', { name: 'Answer', exact: true });
+  await expect(result).toContainText('The modeling engine is Spark ML');
+  await expect(
+    result.getByRole('link', { name: answer.references[0].title }),
+  ).toHaveAttribute('href', '/work/machine-learning-audit-prioritization/');
+  expect(requests).toHaveLength(1);
+});
 test('unsupported questions have a clear fallback and no invented source links', async ({
   page,
 }) => {
