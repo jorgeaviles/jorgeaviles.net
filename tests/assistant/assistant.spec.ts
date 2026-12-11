@@ -56,7 +56,6 @@ async function accessible(page: Page) {
 }
 test('one deliberate keyboard submission returns cited passages and fits the viewport', async ({
   page,
-  browserName,
 }, testInfo) => {
   const requests = await mock(page);
   await ready(page);
@@ -64,20 +63,9 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   expect(requests).toHaveLength(0);
   await page
     .getByRole('button', {
-      name: 'What is the status of the machine-learning program?',
+      name: 'How did Jorge use Spark ML for audit prioritization?',
     })
-    .click();
-  expect(requests).toHaveLength(0);
-  await expect(page.getByLabel('Your question')).toBeFocused();
-  await page.keyboard.press(
-    browserName === 'webkit' && process.platform === 'darwin'
-      ? 'Alt+Tab'
-      : 'Tab',
-  );
-  await expect(
-    page.getByRole('button', { name: 'Get answer', exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press('Enter');
+    .press('Enter');
   await expect(page.getByRole('heading', { name: 'Answer' })).toBeFocused();
   await expect(page.getByText(answer.answer)).toBeVisible();
   await expect(
@@ -85,7 +73,7 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   ).toHaveAttribute('href', answer.references[0].url);
   expect(requests).toHaveLength(1);
   expect(JSON.parse(requests[0])).toEqual({
-    question: 'What is the status of the machine-learning program?',
+    question: 'How did Jorge use Spark ML for audit prioritization?',
   });
   await accessible(page);
   await page.screenshot({
@@ -96,6 +84,27 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   await expect(page.getByLabel('Your question')).toHaveValue('');
   await expect(page.getByLabel('Your question')).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Answer' })).toHaveCount(0);
+});
+test('the ML example cites the published passage when retrieval declines', async ({
+  page,
+}) => {
+  const requests = await mock(page, {
+    ...answer,
+    status: 'unsupported',
+    references: [],
+  });
+  await ready(page);
+  await page
+    .getByRole('button', {
+      name: 'How did Jorge use Spark ML for audit prioritization?',
+    })
+    .click();
+  const result = page.getByRole('region', { name: 'Answer', exact: true });
+  await expect(result).toContainText('The modeling engine is Spark ML');
+  await expect(
+    result.getByRole('link', { name: answer.references[0].title }),
+  ).toHaveAttribute('href', '/work/machine-learning-audit-prioritization/');
+  expect(requests).toHaveLength(1);
 });
 test('unsupported questions have a clear fallback and no invented source links', async ({
   page,

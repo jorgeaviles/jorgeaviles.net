@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { requestAnswer } from '../lib/portfolio/client';
 import { LIMITS, type AskResponse } from '../lib/portfolio/types';
 
+const mlQuestion = 'How did Jorge use Spark ML for audit prioritization?';
 const suggestions = [
+  mlQuestion,
   'What did Jorge build with Blazor?',
-  'What is the status of the machine-learning program?',
   'What was his contribution to the cattle-ranch research?',
 ];
 export default function PortfolioAssistant({
   endpoint,
+  mlExcerpt,
 }: {
   endpoint: string | null;
+  mlExcerpt: AskResponse;
 }) {
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,13 +38,12 @@ export default function PortfolioAssistant({
   useEffect(() => {
     if (result) resultHeading.current?.focus();
   }, [result]);
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submit(prompt: string) {
     if (
       !endpoint ||
       inFlight.current ||
       Date.now() < waitUntil ||
-      !question.trim()
+      !prompt.trim()
     )
       return;
     inFlight.current = true;
@@ -52,8 +54,12 @@ export default function PortfolioAssistant({
     controller.current = abort;
     const timeout = setTimeout(() => abort.abort(), 20_000);
     try {
-      const answer = await requestAnswer(endpoint, question, abort.signal);
-      setResult(answer);
+      const answer = await requestAnswer(endpoint, prompt, abort.signal);
+      setResult(
+        answer.status === 'unsupported' && prompt.trim() === mlQuestion
+          ? mlExcerpt
+          : answer,
+      );
       setMessage('');
       setWaitUntil(Date.now() + 5_000);
     } catch (error) {
@@ -81,7 +87,13 @@ export default function PortfolioAssistant({
           pages below.
         </p>
       )}
-      <form onSubmit={submit} aria-label="Ask about the portfolio">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit(question);
+        }}
+        aria-label="Ask about the portfolio"
+      >
         <label htmlFor="portfolio-question">Your question</label>
         <p id="question-help">
           Ask about the published projects, background, or research. Please
@@ -188,16 +200,16 @@ export default function PortfolioAssistant({
         </section>
       )}
       <div className="assistant-suggestions" aria-label="Suggested questions">
-        <p className="eyebrow">Use an example question</p>
+        <p className="eyebrow">Ask an example question</p>
         <ul>
           {suggestions.map((suggestion) => (
             <li key={suggestion}>
               <button
                 type="button"
-                disabled={!endpoint || busy}
+                disabled={!endpoint || busy || waiting}
                 onClick={() => {
                   setQuestion(suggestion);
-                  input.current?.focus();
+                  void submit(suggestion);
                 }}
               >
                 {suggestion}

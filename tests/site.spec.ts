@@ -1380,7 +1380,7 @@ test('MCP documentation connects visitors to bounded public tools without networ
     ).toBeVisible();
   }
   await expect(
-    page.getByRole('heading', { name: 'Try a question' }),
+    page.getByRole('heading', { name: 'Prompts for your MCP client' }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Connect an AI application' }),
