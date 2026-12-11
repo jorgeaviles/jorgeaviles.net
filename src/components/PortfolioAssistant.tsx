@@ -131,25 +131,6 @@ export default function PortfolioAssistant({
           <a href="/privacy/#portfolio-assistant-privacy">Privacy details</a>.
         </p>
       </form>
-      <div className="assistant-suggestions" aria-label="Suggested questions">
-        <p className="eyebrow">A place to start</p>
-        <ul>
-          {suggestions.map((suggestion) => (
-            <li key={suggestion}>
-              <button
-                type="button"
-                disabled={!endpoint || busy}
-                onClick={() => {
-                  setQuestion(suggestion);
-                  input.current?.focus();
-                }}
-              >
-                {suggestion}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
       <p
         role="status"
         aria-live="polite"
@@ -208,6 +189,25 @@ export default function PortfolioAssistant({
           )}
         </section>
       )}
+      <div className="assistant-suggestions" aria-label="Suggested questions">
+        <p className="eyebrow">A place to start</p>
+        <ul>
+          {suggestions.map((suggestion) => (
+            <li key={suggestion}>
+              <button
+                type="button"
+                disabled={!endpoint || busy}
+                onClick={() => {
+                  setQuestion(suggestion);
+                  input.current?.focus();
+                }}
+              >
+                {suggestion}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
