@@ -1,6 +1,6 @@
 ---
 title: Designing an audit-tracking workspace
-description: I developed the Audit Portal to bring record discovery, documents, analytical context, and audit progress into a shared workspace.
+description: I developed the Audit Portal to bring record discovery, audit progress, and document-informed AI assistance into a shared workspace.
 category: Applications
 order: 1
 featured: true
@@ -61,6 +61,8 @@ The portal supports approximately 10 staff users in Audit & Oversight. I have ob
 ## AI tools for audit analytics
 
 I built a read-only C# Model Context Protocol (MCP) server on Azure Functions for the Audit Portal. An AI client can request a billing metric or look up reference context through a defined tool. The server runs the corresponding query against Azure Synapse and returns structured results. This gives the client a specific analytical operation to call without asking it to compose its own SQL.
+
+For example, a client can request billing metrics for a fiscal year and receive structured results for use in an answer. Tool inputs constrain the request to the supported operation, and the service does not accept arbitrary SQL. Microsoft Entra authentication restricts access to authorized clients. A managed identity obtains the Synapse access token, with database permissions scoped to the required operations.
 
 ## Proposed modeling integration
 
