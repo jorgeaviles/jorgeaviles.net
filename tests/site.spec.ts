@@ -939,7 +939,8 @@ test('About distinguishes academic education from compact technical coursework a
   await expect(education).not.toContainText('Professional Certifications');
   // Reach every credential through sequential keyboard navigation.
   for (const link of [
-    academic.getByRole('link'),
+    academic.getByRole('link', { name: 'Visit Boston University website' }),
+    academic.getByRole('link', { name: 'Visit Suffolk University website' }),
     coursework.getByRole('link', { name: 'Visit edX platform' }),
     credential,
     provider,
