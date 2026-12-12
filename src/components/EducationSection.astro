@@ -103,8 +103,13 @@ import Education from '../content/education.mdx';
     align-items: flex-start;
     gap: 6px;
     min-height: 54px;
-    height: 100%;
     color: var(--ink);
+  }
+  .education-section :global(.credential-link) {
+    height: 100%;
+  }
+  .education-section :global(.credential-entry + .institution-header) {
+    margin-top: 28px;
   }
   .education-section :global(.credential-entry h4) {
     font-family: var(--font-serif);
