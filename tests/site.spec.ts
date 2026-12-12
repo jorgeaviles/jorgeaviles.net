@@ -823,7 +823,9 @@ test('About distinguishes academic education from compact technical coursework a
   });
   await expect(academic).toContainText('Bachelor of Arts in Economics');
   await expect(academic).toContainText('Suffolk University');
-  await expect(academic.locator('.university-name')).toHaveCSS(
+  await expect(academic).toContainText('Boston University');
+  await expect(academic).toContainText('Expected May 2028');
+  await expect(academic.locator('.university-name').first()).toHaveCSS(
     'font-size',
     '26px',
   );
@@ -937,7 +939,8 @@ test('About distinguishes academic education from compact technical coursework a
   await expect(education).not.toContainText('Professional Certifications');
   // Reach every credential through sequential keyboard navigation.
   for (const link of [
-    academic.getByRole('link'),
+    academic.getByRole('link', { name: 'Visit Boston University website' }),
+    academic.getByRole('link', { name: 'Visit Suffolk University website' }),
     coursework.getByRole('link', { name: 'Visit edX platform' }),
     credential,
     provider,
