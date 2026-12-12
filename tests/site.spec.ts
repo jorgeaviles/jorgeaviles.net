@@ -825,6 +825,19 @@ test('About distinguishes academic education from compact technical coursework a
   await expect(academic).toContainText('Suffolk University');
   await expect(academic).toContainText('Boston University');
   await expect(academic).toContainText('Expected May 2028');
+  const educationBounds = await academic.evaluate((element) => {
+    const schools = [...element.querySelectorAll('.institution-header')];
+    const footer = document.querySelector('.site-footer')!;
+    return {
+      secondSchoolBottom: schools[1].getBoundingClientRect().bottom,
+      sectionBottom: element.getBoundingClientRect().bottom,
+      footerTop: footer.getBoundingClientRect().top,
+    };
+  });
+  expect(educationBounds.secondSchoolBottom).toBeLessThan(
+    educationBounds.sectionBottom,
+  );
+  expect(educationBounds.sectionBottom).toBeLessThan(educationBounds.footerTop);
   await expect(academic.locator('.university-name').first()).toHaveCSS(
     'font-size',
     '26px',
