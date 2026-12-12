@@ -121,9 +121,13 @@ const structuredData = {
             © {new Date().getFullYear()} {site.name} · {site.location}
           </p>
           <nav class="footer-links" aria-label="More from this site">
-            <a href="/lab/">Learning Lab</a>
-            <a href="/ask/">Ask about my work</a>
-            <a href="/mcp/">MCP tools</a>
+            {Astro.url.pathname !== '/' && (
+              <>
+                <a href="/lab/">Learning Lab</a>
+                <a href="/ask/">Ask about my work</a>
+                <a href="/mcp/">MCP tools</a>
+              </>
+            )}
             <a href="/colophon/">Colophon</a>
             <a href="/privacy/">Privacy</a>
           </nav>

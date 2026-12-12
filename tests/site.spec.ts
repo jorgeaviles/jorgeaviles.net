@@ -1428,8 +1428,8 @@ test('MCP documentation connects visitors to bounded public tools without networ
   });
   await page.goto('/');
   await page
-    .getByRole('contentinfo')
-    .getByRole('link', { name: 'MCP tools', exact: true })
+    .getByRole('region', { name: 'Explore this portfolio' })
+    .getByRole('link', { name: 'Portfolio MCP server', exact: true })
     .click();
   await expect(page).toHaveURL(/\/mcp\/$/);
   await page.goto('/ask/');
