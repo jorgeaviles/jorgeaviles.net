@@ -498,3 +498,62 @@ test('validation playback rotates the held-out group and can pause and replay', 
   await page.getByRole('button', { name: 'Replay rounds' }).click();
   await expect(page.locator('[data-role=Check]')).toContainText('Group 1');
 });
+
+test('ranch inspector pauses playback, explains the current fit and protects test outcomes', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, '#evaluation');
+  const dialog = page.getByRole('dialog');
+  const reserved = page.locator('[data-role=Reserved] button').first();
+  await reserved.click();
+  await expect(dialog).toContainText('Run the final test');
+  await expect(dialog.getByTestId('ranch-probability')).toHaveCount(0);
+  const close = async () => {
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+  };
+  await close();
+  await page
+    .getByRole('button', { name: 'Run five validation checks' })
+    .click();
+  const cv = crossValidate(fixtures.development);
+  const miss = cv.folds[0].predictions.find(
+    (p) => Number(p.probability >= 0.5) !== p.actual,
+  )!;
+  const ranch = fixtures.development.find((r) => r.id === miss.id)!;
+  const cell = page.locator('[data-ranch="' + miss.id + '"]');
+  await cell.click();
+  await expect(dialog).toContainText('Held out');
+  await expect(dialog).toContainText('Missed');
+  await expect(dialog).toContainText(dollars(ranch.profit));
+  await expect(dialog).toContainText(dollars(ranch.feed));
+  await expect(dialog).toContainText(String(ranch.cattle));
+  await expect(dialog.getByTestId('ranch-probability')).toHaveText(
+    pct(miss.probability),
+  );
+  await accessible(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Play rounds' })).toBeVisible();
+  await page.getByRole('button', { name: /Round 2/ }).click();
+  await cell.click();
+  await expect(dialog).toContainText('helped train');
+  await expect(dialog.getByTestId('ranch-probability')).toHaveText(
+    pct(predictProfitability(cv.folds[1], ranch.cattle, ranch.feed)),
+  );
+  await close();
+  await page.getByRole('button', { name: /Test on 18/ }).click();
+  await page.locator('[data-role=Test] button').first().click();
+  const first = [...fixtures.test].sort((a, b) => a.id.localeCompare(b.id))[0];
+  await expect(dialog).toContainText(dollars(first.profit));
+  await expect(dialog.getByTestId('ranch-probability')).toHaveText(
+    pct(
+      predictProfitability(
+        fitRanches(fixtures.development, 'logistic'),
+        first.cattle,
+        first.feed,
+      ),
+    ),
+  );
+  await close();
+});

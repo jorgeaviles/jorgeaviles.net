@@ -1,3 +1,4 @@
+import { RanchInspector } from './RanchInspector';
 import { useEffect, useRef, useState } from 'react';
 import { RanchSplit, FinalRanches } from './RanchSplit';
 import { pct } from '../../lib/ml/presentation';
@@ -40,6 +41,11 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
     selected = result?.folds[state.fold],
     final = state.finished;
   const [playing, setPlaying] = useState(false);
+  const [inspected, setInspected] = useState<string | null>(null);
+  function inspect(id: string) {
+    setPlaying(false);
+    setInspected(id);
+  }
   const board = useRef<HTMLDivElement>(null);
   const last = result !== null && state.fold === result.folds.length - 1;
   const select = (value: number) => {
@@ -70,12 +76,22 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
   }, [result]);
   return (
     <div className="ranch-evaluation">
+      {inspected && (
+        <RanchInspector
+          id={inspected}
+          state={state}
+          onClose={() => setInspected(null)}
+        />
+      )}
       <section aria-labelledby="validation-heading">
         <h3 id="validation-heading">Stage 1 · Cross-validation</h3>
         <p className="lesson-instruction">
           Each round trains a new classifier on four groups of ranches. Follow
           the blue row to see which ranches it predicts without seeing their
           outcomes.
+        </p>
+        <p className="fold-caption">
+          Select a ranch number to pause and inspect it.
         </p>
         <div className="validation-board" ref={board}>
           {result && selected ? (
@@ -147,7 +163,7 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
               Run five validation checks
             </button>
           )}
-          <RanchSplit round={state.fold} results={result} />
+          <RanchSplit onInspect={inspect} round={state.fold} results={result} />
         </div>
         {result && (
           <p className="fold-caption">
@@ -202,7 +218,10 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
               role="status"
               aria-live="polite"
             >
-              <FinalRanches predictions={final.predictions} />
+              <FinalRanches
+                onInspect={inspect}
+                predictions={final.predictions}
+              />
               <p data-testid="final-result">
                 <strong>
                   {final.metrics.correct} of {final.metrics.count} correct

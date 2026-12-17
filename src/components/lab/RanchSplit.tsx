@@ -7,7 +7,9 @@ const previewGroups = stratifiedFolds(fixtures.development).map((group) =>
 const reserved = fixtures.test.map((r) => r.id).sort();
 type Predictions = Validation['folds'][number]['predictions'];
 
+type Inspect = { onInspect: (id: string) => void };
 function RanchRow({
+  onInspect,
   ids,
   label,
   role,
@@ -17,7 +19,7 @@ function RanchRow({
   label: string;
   role: 'Train' | 'Check' | 'Reserved' | 'Test';
   predictions?: Predictions;
-}) {
+} & Inspect) {
   const missed = new Set(
     predictions
       .filter((p) => Number(p.probability >= 0.5) !== p.actual)
@@ -37,15 +39,20 @@ function RanchRow({
               : 'Correct'
             : undefined;
           return (
-            <span
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={['Ranch ' + id.slice(-2), role, outcome]
+                .filter(Boolean)
+                .join(', ')}
+              onClick={() => onInspect(id)}
               key={id}
               data-ranch={id}
               data-outcome={outcome}
               title={[id, role, outcome].filter(Boolean).join(' · ')}
             >
               {id.slice(-2)}
-              {outcome && <span className="sr-only"> {outcome}</span>}
-            </span>
+            </button>
           );
         })}
       </div>
@@ -54,12 +61,13 @@ function RanchRow({
 }
 
 export function RanchSplit({
+  onInspect,
   round,
   results,
 }: {
   round: number;
   results: Validation | null;
-}) {
+} & Inspect) {
   const selected = results?.folds[round];
   const groups =
     results?.folds.map((fold) => [...fold.validationIds].sort()) ??
@@ -68,6 +76,7 @@ export function RanchSplit({
     <figure className="ranch-split" aria-label="Ranch assignments by group">
       {groups.map((ids, i) => (
         <RanchRow
+          onInspect={onInspect}
           key={i}
           ids={ids}
           label={'Group ' + (i + 1)}
@@ -75,9 +84,14 @@ export function RanchSplit({
           predictions={i === round ? selected?.predictions : undefined}
         />
       ))}
-      <RanchRow ids={reserved} label="Final 18" role="Reserved" />
+      <RanchRow
+        onInspect={onInspect}
+        ids={reserved}
+        label="Final 18"
+        role="Reserved"
+      />
       <figcaption>
-        Each number identifies one fictional ranch.{' '}
+        Select a ranch number to inspect its inputs and prediction.{' '}
         {selected
           ? 'Blue marks correct predictions. An underlined number marks a miss.'
           : 'The blue group sits out of training in round 1.'}
@@ -86,10 +100,14 @@ export function RanchSplit({
   );
 }
 
-export function FinalRanches({ predictions }: { predictions: Predictions }) {
+export function FinalRanches({
+  predictions,
+  onInspect,
+}: { predictions: Predictions } & Inspect) {
   return (
     <figure className="ranch-split">
       <RanchRow
+        onInspect={onInspect}
         ids={reserved}
         label="Final 18"
         role="Test"
