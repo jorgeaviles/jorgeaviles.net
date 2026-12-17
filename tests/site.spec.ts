@@ -832,7 +832,7 @@ test('About distinguishes academic education from compact technical coursework a
   await expect(academic).toContainText('Bachelor of Arts in Economics');
   await expect(academic).toContainText('Suffolk University');
   await expect(academic).toContainText('Boston University');
-  await expect(academic).toContainText('Expected May 2028');
+  await expect(academic).toContainText('Expected 2028');
   const educationBounds = await academic.evaluate((element) => {
     const schools = [...element.querySelectorAll('.institution-header')];
     const footer = document.querySelector('.site-footer')!;
