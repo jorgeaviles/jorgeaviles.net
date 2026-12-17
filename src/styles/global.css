@@ -1841,7 +1841,7 @@ strong {
   }
   .career-layout {
     display: grid;
-    grid-template-columns: minmax(0, 690px) minmax(148px, 260px);
+    grid-template-columns: var(--measure-reading) minmax(0, 1fr);
     gap: 32px;
     justify-content: space-between;
   }
