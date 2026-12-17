@@ -99,7 +99,7 @@ try {
   );
   const projects = (await c.callTool({ name: 'list_projects', arguments: {} }))
     .structuredContent;
-  assert.equal(projects.projects.length, 3);
+  assert.equal(projects.projects.length, 4);
   assert.match(projects.indexVersion, /^[a-f0-9]{64}$/);
   for (const item of projects.projects) {
     const r = await c.callTool({

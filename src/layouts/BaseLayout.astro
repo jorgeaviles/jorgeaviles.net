@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Toast from '../components/Toast.astro';
 import { site, navigation } from '../config/site';
 import Arrow from '../components/Arrow.astro';
 import BrandIcon from '../components/BrandIcon.astro';
@@ -100,11 +101,20 @@ const structuredData = {
             class="footer-contact"
             aria-labelledby="footer-contact-title"
           >
-            <h2 id="footer-contact-title">Contact</h2>
+            <h2 id="footer-contact-title">Connect</h2>
             <div class="footer-contact-details">
               <a class="footer-email" href={`mailto:${site.email}`}>
                 {site.email}
               </a>
+              <button
+                type="button"
+                hidden
+                class="copy-action"
+                data-copy={site.email}
+                data-confirmation="Email address copied"
+              >
+                Copy email
+              </button>
               <div class="footer-profiles">
                 <a href={site.github}>
                   <BrandIcon brand="github" /> GitHub <Arrow diagonal />
@@ -121,14 +131,19 @@ const structuredData = {
             © {new Date().getFullYear()} {site.name} · {site.location}
           </p>
           <nav class="footer-links" aria-label="More from this site">
-            <a href="/lab/">Learning Lab</a>
-            <a href="/ask/">Ask about my work</a>
-            <a href="/mcp/">MCP tools</a>
+            {Astro.url.pathname !== '/' && (
+              <>
+                <a href="/lab/">Learning Lab</a>
+                <a href="/ask/">Ask about my work</a>
+                <a href="/mcp/">MCP tools</a>
+              </>
+            )}
             <a href="/colophon/">Colophon</a>
             <a href="/privacy/">Privacy</a>
           </nav>
         </div>
       </footer>
     </div>
+    <Toast />
   </body>
 </html>

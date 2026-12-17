@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "3808a5f7988ba5c0949e22feb14c11506faa0a709bf0c0aae5c927e8ee6ef505",
+  "version": "0306cfb0251703235191b9a51c611a50813602367088d9c11c0485802c5cc2ad",
   "documents": [
     {
       "id": "analytical-applications",
       "kind": "project",
       "path": "/work/analytical-applications/",
-      "title": "Designing an audit-tracking workspace",
+      "title": "Building the Audit Portal with .NET and Azure",
       "passages": [
         {
           "id": "portal-purpose",
@@ -22,6 +22,34 @@
           "id": "portal-ml",
           "text": "The separate machine-learning program investigates predictive scores for human review prioritization. Predictive-score integration into the Portal is proposed and requires evaluation, review, and operational approval before use in reviewer workflows.",
           "keywords": "machine learning operational production deployed integration approval prediction"
+        }
+      ]
+    },
+    {
+      "id": "applied-ai",
+      "kind": "project",
+      "path": "/work/applied-ai/",
+      "title": "Bringing AI into the Audit Portal",
+      "passages": [
+        {
+          "id": "ai-routing",
+          "text": "I built a C# service that selects an AI client by task. That lets me configure model deployments independently of the Razor components that display the results.",
+          "keywords": "task model selection deployment Razor C#"
+        },
+        {
+          "id": "ai-agent",
+          "text": "Conversation. I use a versioned Microsoft Foundry agent for questions that may require several steps, including retrieving context and calling analytical tools.",
+          "keywords": "Foundry agent tools conversation"
+        },
+        {
+          "id": "ai-retrieval",
+          "text": "Finding passages. Embeddings let the application compare the meaning of a question with passages from documents, even when the wording differs.",
+          "keywords": "document embeddings semantic retrieval"
+        },
+        {
+          "id": "ai-references",
+          "text": "An answer can start appearing before the application finishes checking its references. I made that timing visible in the chat transcript. The component marks the response as a draft while checks are underway, so an auditor can tell when an answer is still taking shape.",
+          "keywords": "Blazor draft verification references"
         }
       ]
     },

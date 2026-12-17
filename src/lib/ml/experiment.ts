@@ -51,6 +51,8 @@ export type LabState = {
   linear: Experiment;
   logistic: Experiment;
   running: boolean;
+  training: boolean;
+  saved: Partial<Record<Kind, Experiment>>;
   cattle: number;
   feed: number;
   inspected: string | null;
@@ -61,6 +63,8 @@ export type LabState = {
 export function createLabState(): LabState {
   return {
     lesson: 0,
+    training: false,
+    saved: {},
     linear: createExperiment('linear'),
     logistic: createExperiment('logistic'),
     running: false,
@@ -78,6 +82,9 @@ export type LabAction =
       type:
         | 'step'
         | 'toggle-running'
+        | 'open-training'
+        | 'close-training'
+        | 'frame'
         | 'reset-model'
         | 'reset-all'
         | 'reset-evaluation'
@@ -89,8 +96,19 @@ export type LabAction =
   | { type: 'inspect'; id: string }
   | { type: 'fold'; value: number };
 export function labReducer(state: LabState, action: LabAction): LabState {
-  if (action.type === 'navigate')
-    return { ...state, lesson: action.lesson, running: false };
+  const kind: Kind = state.lesson === 0 ? 'linear' : 'logistic';
+  if (action.type === 'navigate' || action.type === 'close-training') {
+    const lesson = action.type === 'navigate' ? action.lesson : state.lesson;
+    if (!state.training) return { ...state, lesson, running: false };
+    return {
+      ...state,
+      lesson,
+      running: false,
+      training: false,
+      saved: { ...state.saved, [kind]: state[kind] },
+      [kind]: createExperiment(kind),
+    };
+  }
   if (action.type === 'reset-all')
     return { ...createLabState(), lesson: state.lesson };
   if (action.type === 'reset-evaluation')
@@ -106,6 +124,7 @@ export function labReducer(state: LabState, action: LabAction): LabState {
     const [min, max] = action.feature === 'cattle' ? [50, 500] : [400, 1400];
     return {
       ...state,
+      running: false,
       [action.feature]: Math.max(min, Math.min(max, Math.round(action.value))),
       inspected: null,
     };
@@ -130,7 +149,6 @@ export function labReducer(state: LabState, action: LabAction): LabState {
   if (action.type === 'pause') return { ...state, running: false };
   if (state.finished && (action.type === 'validate' || action.type === 'test'))
     return state;
-  const kind: Kind = state.lesson === 0 ? 'linear' : 'logistic';
   if (action.type === 'validate')
     return {
       ...state,
@@ -148,14 +166,40 @@ export function labReducer(state: LabState, action: LabAction): LabState {
   }
   if (state.lesson === 2) return state;
   const experiment = state[kind];
+  if (action.type === 'open-training')
+    return state.training
+      ? state
+      : {
+          ...state,
+          training: true,
+          running: false,
+          [kind]: state.saved[kind] ?? createExperiment(kind, false),
+        };
+  if (action.type === 'frame') {
+    if (!state.running || !state.training) return state;
+    // Show the first gradients individually, then advance in larger groups.
+    const count =
+      experiment.steps < 16
+        ? 1
+        : experiment.steps < 60
+          ? 3
+          : kind === 'linear'
+            ? 6
+            : 16;
+    let next = state;
+    for (let i = 0; i < count && next.running; i++)
+      next = labReducer(next, { type: 'step' });
+    return next;
+  }
+  const limit = state.training ? TRAINING_STEPS[kind] : MAX_UPDATES;
   if (action.type === 'reset-model')
     return { ...state, [kind]: createExperiment(kind, false), running: false };
   if (action.type === 'toggle-running')
-    return experiment.steps < MAX_UPDATES
+    return experiment.steps < limit
       ? { ...state, running: !state.running }
       : state;
   if (action.type === 'step') {
-    if (experiment.steps >= MAX_UPDATES) return { ...state, running: false };
+    if (experiment.steps >= limit) return { ...state, running: false };
     const rows = scaled(toRows(fixtures.development, kind), experiment.scaler);
     const model = step(
       rows,
@@ -166,7 +210,7 @@ export function labReducer(state: LabState, action: LabAction): LabState {
     const steps = experiment.steps + 1;
     return {
       ...state,
-      running: state.running && steps < MAX_UPDATES,
+      running: state.running && steps < limit,
       [kind]: {
         ...experiment,
         model,

@@ -4,17 +4,21 @@ import { expect, test, type Page } from '@playwright/test';
 const routes = [
   {
     path: '/',
-    heading: 'Building data platforms and applications for analytical work.',
+    heading: 'Building data platforms, AI systems and analytical applications.',
   },
   { path: '/about/', heading: 'Experience, education & approach.' },
-  { path: '/work/', heading: 'Data, applications & machine learning.' },
+  { path: '/work/', heading: 'Applications, AI & data engineering.' },
   {
     path: '/work/analytical-data-platforms/',
     heading: 'Building an analytical data platform',
   },
   {
     path: '/work/analytical-applications/',
-    heading: 'Designing an audit-tracking workspace',
+    heading: 'Building the Audit Portal with .NET and Azure',
+  },
+  {
+    path: '/work/applied-ai/',
+    heading: 'Bringing AI into the Audit Portal',
   },
   {
     path: '/research/',
@@ -102,11 +106,20 @@ test('navigation and case-study links reach their intended pages', async ({
 }) => {
   const errors = observeApplicationErrors(page);
   await page.goto('/');
+  for (const [label, href] of [
+    ['Lab', '/lab/'],
+    ['MCP', '/mcp/'],
+    ['About', '/about/'],
+  ]) {
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('link', { name: label, exact: true }),
+    ).toHaveAttribute('href', href);
+  }
   for (const [label, path] of [
-    ['Projects', '/#projects'],
-    ['Experience', '/#experience'],
-    ['Education', '/#education'],
-    ['Contact', '/#contact'],
+    ['Work', '/#projects'],
+    ['Connect', '/#contact'],
   ]) {
     await page
       .getByRole('navigation', { name: 'Main navigation' })
@@ -377,7 +390,7 @@ test('home contact invitation leads to contact choices', async ({ page }) => {
   await page.goto('/');
   await page
     .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Contact', exact: true })
+    .getByRole('link', { name: 'Connect', exact: true })
     .click();
   await expect(page).toHaveURL(/#contact$/);
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
@@ -386,7 +399,7 @@ test('home contact invitation leads to contact choices', async ({ page }) => {
 test('approved case study stays consistent across listings and renders a static capability workflow', async ({
   page,
 }, testInfo) => {
-  const title = 'Designing an audit-tracking workspace';
+  const title = 'Building the Audit Portal with .NET and Azure';
   for (const route of ['/', '/work/']) {
     await page.goto(route);
     const link = page.getByRole('link', { name: new RegExp(title) });
@@ -496,6 +509,7 @@ test('recent technical work leads both listings and related navigation', async (
 }) => {
   const ordered = [
     '/work/analytical-applications/',
+    '/work/applied-ai/',
     '/work/analytical-data-platforms/',
     '/work/machine-learning-audit-prioritization/',
   ];
@@ -503,7 +517,7 @@ test('recent technical work leads both listings and related navigation', async (
     await page.goto(route);
     expect(
       await page
-        .locator('.work-row')
+        .locator(route === '/' ? '#projects h3 a' : '.work-row')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
     ).toEqual(ordered);
   }
@@ -587,6 +601,7 @@ test('local metadata, identity and privacy disclosure remain coherent without th
   );
   for (const path of [
     '/work/analytical-applications/',
+    '/work/applied-ai/',
     '/work/analytical-data-platforms/',
     '/work/machine-learning-audit-prioritization/',
   ]) {
@@ -663,13 +678,13 @@ test('recruiter, engineering, and admissions paths expose evidence without ambig
   await expect(page.locator('#education')).toContainText('2011');
   await page
     .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Contact', exact: true })
+    .getByRole('link', { name: 'Connect', exact: true })
     .click();
   await expect(page.locator('#contact a[href^="mailto:"]')).toHaveText(
     'jorge@jorgeaviles.net',
   );
   await page.goto('/');
-  await page.locator('.work-row').first().click();
+  await page.locator('#projects h3 a').first().click();
   await expect(page.locator('article')).toContainText('server-side checks');
   await expect(page.locator('article')).toContainText('Version-aware writes');
   await page
@@ -816,7 +831,22 @@ test('About distinguishes academic education from compact technical coursework a
   });
   await expect(academic).toContainText('Bachelor of Arts in Economics');
   await expect(academic).toContainText('Suffolk University');
-  await expect(academic.locator('.university-name')).toHaveCSS(
+  await expect(academic).toContainText('Boston University');
+  await expect(academic).toContainText('Expected May 2028');
+  const educationBounds = await academic.evaluate((element) => {
+    const schools = [...element.querySelectorAll('.institution-header')];
+    const footer = document.querySelector('.site-footer')!;
+    return {
+      secondSchoolBottom: schools[1].getBoundingClientRect().bottom,
+      sectionBottom: element.getBoundingClientRect().bottom,
+      footerTop: footer.getBoundingClientRect().top,
+    };
+  });
+  expect(educationBounds.secondSchoolBottom).toBeLessThan(
+    educationBounds.sectionBottom,
+  );
+  expect(educationBounds.sectionBottom).toBeLessThan(educationBounds.footerTop);
+  await expect(academic.locator('.university-name').first()).toHaveCSS(
     'font-size',
     '26px',
   );
@@ -930,7 +960,8 @@ test('About distinguishes academic education from compact technical coursework a
   await expect(education).not.toContainText('Professional Certifications');
   // Reach every credential through sequential keyboard navigation.
   for (const link of [
-    academic.getByRole('link'),
+    academic.getByRole('link', { name: 'Visit Boston University website' }),
+    academic.getByRole('link', { name: 'Visit Suffolk University website' }),
     coursework.getByRole('link', { name: 'Visit edX platform' }),
     credential,
     provider,
@@ -1065,18 +1096,17 @@ test('Work titles use contextual heading levels without changing their visual ro
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('.work-list h3.work-title')).toHaveCount(3);
-  const size = await page
-    .locator('.work-title')
-    .first()
-    .evaluate((element) => getComputedStyle(element).fontSize);
-  await page.goto('/work/');
-  await expect(page.locator('.work-list h2.work-title')).toHaveCount(3);
-  await expect(page.locator('.work-list h3')).toHaveCount(0);
-  await expect(page.locator('.work-title').first()).toHaveCSS(
-    'font-size',
-    size,
+  await expect(page.locator('#projects h3 a')).toHaveCount(4);
+  const ai = page.getByRole('link', {
+    name: 'Bringing AI into the Audit Portal',
+  });
+  await ai.click();
+  await expect(page.locator('h1')).toHaveText(
+    'Bringing AI into the Audit Portal',
   );
+  await page.goto('/work/');
+  await expect(page.locator('.work-list h2.work-title')).toHaveCount(4);
+  await expect(page.locator('.work-list h3')).toHaveCount(0);
 });
 
 test('article comparison preserves table relationships and readable narrow records', async ({
@@ -1158,11 +1188,13 @@ test('About connects experience to capabilities before supporting education', as
   const links = page.getByRole('navigation', { name: 'CPCS case studies' });
   await expect(links.getByRole('link')).toHaveText([
     'Audit Portal case study',
+    'AI engineering case study',
     'Analytical data platform case study',
     'Machine-learning case study',
   ]);
   for (const [index, path] of [
     '/work/analytical-applications/',
+    '/work/applied-ai/',
     '/work/analytical-data-platforms/',
     '/work/machine-learning-audit-prioritization/',
   ].entries()) {
@@ -1247,7 +1279,7 @@ test('About reflows with text enlarged to 200 percent', async ({
     page
       .getByRole('navigation', { name: 'CPCS case studies' })
       .getByRole('link'),
-  ).toHaveCount(3);
+  ).toHaveCount(4);
   const clipped = await page
     .locator('main')
     .evaluate((main) =>
@@ -1345,7 +1377,7 @@ test('assistant sends no requests before a deliberate submission', async ({
     page.getByText('The assistant is not yet activated.', { exact: false }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: 'Ask a question', exact: true }),
+    page.getByRole('button', { name: 'Get answer', exact: true }),
   ).toBeDisabled();
   expect(apiRequests).toEqual([]);
 });
@@ -1380,7 +1412,7 @@ test('MCP documentation connects visitors to bounded public tools without networ
     ).toBeVisible();
   }
   await expect(
-    page.getByRole('heading', { name: 'Try a question' }),
+    page.getByRole('heading', { name: 'Prompts for your MCP client' }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Connect an AI application' }),
@@ -1422,8 +1454,8 @@ test('MCP documentation connects visitors to bounded public tools without networ
   });
   await page.goto('/');
   await page
-    .getByRole('contentinfo')
-    .getByRole('link', { name: 'MCP tools', exact: true })
+    .getByRole('region', { name: 'Try the tools' })
+    .getByRole('link', { name: 'Portfolio MCP server', exact: true })
     .click();
   await expect(page).toHaveURL(/\/mcp\/$/);
   await page.goto('/ask/');
@@ -1432,4 +1464,71 @@ test('MCP documentation connects visitors to bounded public tools without networ
     .getByRole('link', { name: 'MCP tools', exact: true })
     .click();
   await expect(page).toHaveURL(/\/mcp\/$/);
+});
+
+test('copy feedback leaves the MCP endpoint and button in place', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          if (document.body.dataset.copied) throw new Error('Clipboard denied');
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto('/mcp/');
+  const button = page.locator('#copy-endpoint');
+  const toast = page.locator('#site-toast');
+  await button.focus();
+  const position = await button.boundingBox();
+  await button.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    'https://portfolio-api.jorgeaviles.net/mcp',
+  );
+  await expect(toast).toHaveText('MCP endpoint copied');
+  await expect(button).toBeFocused();
+  expect(await button.boundingBox()).toEqual(position);
+  await page.clock.fastForward(1500);
+  await button.press('Enter');
+  await expect(toast).toContainText('copy it manually');
+  expect(await button.boundingBox()).toEqual(position);
+  await page.clock.fastForward(2000);
+  await expect(toast).toBeInViewport();
+  await page.clock.fastForward(5100);
+  await expect(toast).toBeEmpty();
+});
+
+test('copy actions use the public contact address and canonical project link', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    }),
+  );
+  for (const path of ['/', '/contact/', '/work/applied-ai/']) {
+    await page.goto(path);
+    const project = path.startsWith('/work/');
+    await page
+      .getByRole('button', { name: project ? 'Copy link' : 'Copy email' })
+      .click();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-copied',
+      project
+        ? 'https://jorgeaviles.net/work/applied-ai/'
+        : 'jorge@jorgeaviles.net',
+    );
+    await expect(page.locator('#site-toast')).toHaveText(
+      project ? 'Case study link copied' : 'Email address copied',
+    );
+  }
 });
