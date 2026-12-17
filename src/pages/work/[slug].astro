@@ -1,5 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import { site } from '../../config/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StudyNavigation from '../../components/StudyNavigation.astro';
 import PageIntro from '../../components/PageIntro.astro';
@@ -23,9 +24,20 @@ const related = (await getPublishedEntries('work')).filter(
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description}>
-  <a class="back-link" href="/work/">
-    ← All selected work
-  </a>
+  <div class="study-actions">
+    <a class="back-link" href="/work/">
+      ← All selected work
+    </a>
+    <button
+      class="copy-action"
+      type="button"
+      hidden
+      data-copy={new URL(Astro.url.pathname, site.url).href}
+      data-confirmation="Case study link copied"
+    >
+      Copy link
+    </button>
+  </div>
   <PageIntro
     label={entry.data.category}
     title={entry.data.title}

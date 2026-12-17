@@ -1465,3 +1465,70 @@ test('MCP documentation connects visitors to bounded public tools without networ
     .click();
   await expect(page).toHaveURL(/\/mcp\/$/);
 });
+
+test('copy feedback leaves the MCP endpoint and button in place', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          if (document.body.dataset.copied) throw new Error('Clipboard denied');
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto('/mcp/');
+  const button = page.locator('#copy-endpoint');
+  const toast = page.locator('#site-toast');
+  await button.focus();
+  const position = await button.boundingBox();
+  await button.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    'https://portfolio-api.jorgeaviles.net/mcp',
+  );
+  await expect(toast).toHaveText('MCP endpoint copied');
+  await expect(button).toBeFocused();
+  expect(await button.boundingBox()).toEqual(position);
+  await page.clock.fastForward(1500);
+  await button.press('Enter');
+  await expect(toast).toContainText('copy it manually');
+  expect(await button.boundingBox()).toEqual(position);
+  await page.clock.fastForward(2000);
+  await expect(toast).toBeInViewport();
+  await page.clock.fastForward(5100);
+  await expect(toast).toBeEmpty();
+});
+
+test('copy actions use the public contact address and canonical project link', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    }),
+  );
+  for (const path of ['/', '/contact/', '/work/applied-ai/']) {
+    await page.goto(path);
+    const project = path.startsWith('/work/');
+    await page
+      .getByRole('button', { name: project ? 'Copy link' : 'Copy email' })
+      .click();
+    await expect(page.locator('body')).toHaveAttribute(
+      'data-copied',
+      project
+        ? 'https://jorgeaviles.net/work/applied-ai/'
+        : 'jorge@jorgeaviles.net',
+    );
+    await expect(page.locator('#site-toast')).toHaveText(
+      project ? 'Case study link copied' : 'Email address copied',
+    );
+  }
+});

@@ -1,4 +1,6 @@
+import { site } from '../config/site';
 import { useEffect, useRef, useState } from 'react';
+import { copyText } from '../lib/feedback';
 import { requestAnswer } from '../lib/portfolio/client';
 import { LIMITS, type AskResponse } from '../lib/portfolio/types';
 
@@ -156,6 +158,41 @@ export default function PortfolioAssistant({
           <h2 ref={resultHeading} id="answer-heading" tabIndex={-1}>
             {result.status === 'answered' ? 'Answer' : 'No supported answer'}
           </h2>
+          {result.status === 'answered' &&
+            typeof navigator.clipboard?.writeText === 'function' && (
+              <button
+                type="button"
+                className="copy-action"
+                onClick={() => {
+                  const text =
+                    result.sentences
+                      ?.map(
+                        (s) =>
+                          s.text +
+                          ' ' +
+                          s.sourceIndexes
+                            .map((i) => '[' + (i + 1) + ']')
+                            .join(' '),
+                      )
+                      .join(' ') ?? result.answer;
+                  const sources = result.references.map(
+                    (r, i) =>
+                      '[' +
+                      (i + 1) +
+                      '] ' +
+                      r.title +
+                      ' — ' +
+                      new URL(r.url, site.url).href,
+                  );
+                  void copyText(
+                    [text, ...sources].join('\n\n'),
+                    'Answer and sources copied',
+                  );
+                }}
+              >
+                Copy answer
+              </button>
+            )}
           {result.sentences ? (
             <p>
               {result.sentences.map((sentence, i) => (

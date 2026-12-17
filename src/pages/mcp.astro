@@ -63,20 +63,3 @@ import Mcp from '../content/mcp.mdx';
     margin-left: 14px;
   }
 </style>
-<script>
-  const button = document.querySelector<HTMLButtonElement>('#copy-endpoint');
-  if (button && navigator.clipboard) {
-    button.hidden = false;
-    button.onclick = async () => {
-      const status = button.nextElementSibling!;
-      try {
-        await navigator.clipboard.writeText(
-          document.querySelector('.mcp-endpoint')!.textContent!.trim(),
-        );
-        status.textContent = 'Copied';
-      } catch {
-        status.textContent = 'Select the address to copy it manually.';
-      }
-    };
-  }
-</script>

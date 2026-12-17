@@ -557,3 +557,20 @@ test('ranch inspector pauses playback, explains the current fit and protects tes
   );
   await close();
 });
+
+test('baseline and explicit training reset confirm their changes', async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Set baseline' }).click();
+  await expect(page.locator('#site-toast')).toHaveText(
+    'Baseline set for this lesson',
+  );
+  await page.locator('.lesson-toggle').click();
+  await page.getByRole('button', { name: 'Train one step' }).click();
+  await page.getByRole('button', { name: 'Reset training' }).click();
+  await expect(page.locator('#site-toast')).toHaveText(
+    'Training reset to step 0',
+  );
+  await expect(page.locator('.training-feedback')).toContainText('Step 0 of');
+});
