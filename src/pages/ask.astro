@@ -33,7 +33,7 @@ const endpoint = configuredEndpoint(
     title="A question about the work?"
     description="Find a starting point in the published projects, professional background, and research."
   />
-  <div class="reading-column">
+  <div class="ask-layout">
     <div>
       <PortfolioAssistant
         endpoint={endpoint}
@@ -57,8 +57,30 @@ const endpoint = configuredEndpoint(
 </BaseLayout>
 
 <style is:global>
-  .portfolio-assistant {
+  .portfolio-assistant form,
+  .assistant-result {
     max-width: var(--measure-reading);
+  }
+  .assistant-suggestions {
+    background: var(--light-green);
+    padding: 24px;
+    align-self: start;
+  }
+  @media (min-width: 960px) {
+    .ask-layout .portfolio-assistant {
+      display: grid;
+      grid-template-columns: minmax(0, 690px) minmax(220px, 320px);
+      gap: 0 40px;
+      justify-content: space-between;
+    }
+    .ask-layout .portfolio-assistant > * {
+      grid-column: 1;
+    }
+    .ask-layout .assistant-suggestions {
+      grid-column: 2;
+      grid-row: 1/4;
+      margin-top: 0;
+    }
   }
   .portfolio-assistant label {
     display: block;

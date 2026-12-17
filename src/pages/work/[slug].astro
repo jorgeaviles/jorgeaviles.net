@@ -1,6 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import StudyNavigation from '../../components/StudyNavigation.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import Arrow from '../../components/Arrow.astro';
 import ProjectOverview from '../../components/ProjectOverview.astro';
@@ -31,18 +32,18 @@ const related = (await getPublishedEntries('work')).filter(
     description={entry.data.description}
   />
   {entry.data.overview && <ProjectOverview overview={entry.data.overview} />}
-  <nav class="study-sections" aria-label="In this case study">
-    {headings
-      .filter(({ depth }) => depth === 2)
-      .map(({ slug, text }) => (
-        <a href={`#${slug}`}>{text}</a>
-      ))}
-  </nav>
-  <div class="editorial-grid">
+  <details class="compact-sections">
+    <summary>In this case study</summary>
+    <StudyNavigation headings={headings} />
+  </details>
+  <div class="editorial-grid case-layout">
     <article class="prose">
       <Content />
     </article>
     <aside class="aside-note">
+      <p class="eyebrow">On this page</p>
+      <StudyNavigation headings={headings} />
+
       {entry.data.sources.length > 0 && (
         <>
           <div class="aside-divider"></div>

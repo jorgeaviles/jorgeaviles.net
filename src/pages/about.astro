@@ -11,18 +11,20 @@ import EducationSection from '../components/EducationSection.astro';
   description="My background connects business analysis, data engineering, applied research, and application development."
 >
   <PageIntro label="About" title="Experience, education & approach." />
-  <nav class="career-navigation" aria-label="Experience and education">
-    <a href="#cpcs-experience">CPCS</a>
-    <a href="#santander-experience">Santander</a>
-    <a href="#centrum-experience">CENTRUM</a>
-    <a href="#education">Education</a>
-  </nav>
-  <div class="reading-column">
-    <div class="prose major-sections">
-      <Background />
-      <a class="text-link" href="/work/">
-        Explore selected work <Arrow />
-      </a>
+  <div class="career-layout">
+    <nav class="career-navigation" aria-label="Experience and education">
+      <a href="#cpcs-experience">CPCS</a>
+      <a href="#santander-experience">Santander</a>
+      <a href="#centrum-experience">CENTRUM</a>
+      <a href="#education">Education</a>
+    </nav>
+    <div class="reading-column">
+      <div class="prose major-sections">
+        <Background />
+        <a class="text-link" href="/work/">
+          Explore selected work <Arrow />
+        </a>
+      </div>
     </div>
   </div>
   <EducationSection />

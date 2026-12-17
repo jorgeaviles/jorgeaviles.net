@@ -12,6 +12,7 @@ export default function LearningLab() {
           (title, i) => (
             <a
               key={title}
+              aria-label={title}
               href={`#${lessonHashes[i]}`}
               aria-current={state.lesson === i ? 'step' : undefined}
               onClick={(e) => {

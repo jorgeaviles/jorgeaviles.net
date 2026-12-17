@@ -106,10 +106,19 @@ test('navigation and case-study links reach their intended pages', async ({
 }) => {
   const errors = observeApplicationErrors(page);
   await page.goto('/');
+  for (const [label, href] of [
+    ['Lab', '/lab/'],
+    ['MCP', '/mcp/'],
+    ['About', '/about/'],
+  ]) {
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('link', { name: label, exact: true }),
+    ).toHaveAttribute('href', href);
+  }
   for (const [label, path] of [
-    ['Projects', '/#projects'],
-    ['Experience', '/#experience'],
-    ['Education', '/#education'],
+    ['Work', '/#projects'],
     ['Connect', '/#contact'],
   ]) {
     await page
@@ -1445,7 +1454,7 @@ test('MCP documentation connects visitors to bounded public tools without networ
   });
   await page.goto('/');
   await page
-    .getByRole('region', { name: 'Explore this portfolio' })
+    .getByRole('region', { name: 'Try the tools' })
     .getByRole('link', { name: 'Portfolio MCP server', exact: true })
     .click();
   await expect(page).toHaveURL(/\/mcp\/$/);

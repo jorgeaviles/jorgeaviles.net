@@ -55,7 +55,11 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
       </p>
       <section aria-labelledby="validation-heading">
         <h3 id="validation-heading">Stage 1 · Cross-validation</h3>
-        <p>72 development ranches, split into five groups.</p>
+        <p>
+          72 development ranches, split into five groups. Another 18 stay
+          separate for the final test. These checks train fresh models, so
+          moving sliders in the earlier lessons won’t change the scores.
+        </p>
         {result ? (
           <>
             <p id="fold-inspection-help">
@@ -76,6 +80,9 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
                   onClick={() => dispatch({ type: 'fold', value: i })}
                 >
                   <span>Round {i + 1}</span>
+                  <small>
+                    {state.fold === i ? 'Checking' : 'Training'} group {i + 1}
+                  </small>
                   <b data-testid="fold-score">{pct(fold.metrics.accuracy)}</b>
                   <span>
                     {fold.metrics.correct}/{fold.metrics.count}

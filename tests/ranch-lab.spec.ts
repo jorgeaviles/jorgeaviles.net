@@ -405,3 +405,25 @@ test('readable numeric training state and privacy framing remain quiet and coher
     contentType: 'image/png',
   });
 });
+
+test('typed scenarios compare against a stable baseline and reset independently of training', async ({
+  page,
+}) => {
+  await open(page);
+  const sales = page.getByRole('spinbutton', { name: /Cattle sold/ });
+  await sales.fill('400');
+  await expect(page.locator('.scenario-delta')).toContainText('$47,071 higher');
+  await expect(page.getByTestId('baseline-marker')).toBeVisible();
+  await page.getByRole('link', { name: 'Profitability', exact: true }).click();
+  await expect(sales).toHaveValue('400');
+  const feed = page.getByRole('spinbutton', { name: /Feed cost/ });
+  await feed.fill('1300');
+  await expect(page.locator('.scenario-delta')).toContainText(
+    '76.8 percentage points lower',
+  );
+  await page.getByRole('button', { name: 'Reset inputs' }).click();
+  await expect(feed).toHaveValue('800');
+  await expect(page.getByTestId('profitability-prediction')).toHaveText(
+    '92.2%',
+  );
+});
