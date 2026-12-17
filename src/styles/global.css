@@ -1699,3 +1699,33 @@ strong {
     gap: 0 20px;
   }
 }
+
+.study-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-block: 24px 36px;
+  font-size: var(--text-supporting);
+  color: var(--green);
+}
+.study-sections a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prose .question-flow ol {
+  border-left: 2px solid var(--green);
+  padding-left: 2.5rem;
+}
+.question-flow strong {
+  display: block;
+  color: var(--green);
+}
+.question-flow li::marker {
+  color: var(--green);
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .study-sections {
+    flex-direction: column;
+  }
+}

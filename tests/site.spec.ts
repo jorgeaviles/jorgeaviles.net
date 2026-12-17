@@ -4,17 +4,21 @@ import { expect, test, type Page } from '@playwright/test';
 const routes = [
   {
     path: '/',
-    heading: 'Building data platforms and applications for analytical work.',
+    heading: 'Building data platforms, AI systems and analytical applications.',
   },
   { path: '/about/', heading: 'Experience, education & approach.' },
-  { path: '/work/', heading: 'Data, applications & machine learning.' },
+  { path: '/work/', heading: 'Applications, AI & data engineering.' },
   {
     path: '/work/analytical-data-platforms/',
     heading: 'Building an analytical data platform',
   },
   {
     path: '/work/analytical-applications/',
-    heading: 'Designing an audit-tracking workspace',
+    heading: 'Building the Audit Portal with .NET and Azure',
+  },
+  {
+    path: '/work/applied-ai/',
+    heading: 'Bringing AI into the Audit Portal',
   },
   {
     path: '/research/',
@@ -386,7 +390,7 @@ test('home contact invitation leads to contact choices', async ({ page }) => {
 test('approved case study stays consistent across listings and renders a static capability workflow', async ({
   page,
 }, testInfo) => {
-  const title = 'Designing an audit-tracking workspace';
+  const title = 'Building the Audit Portal with .NET and Azure';
   for (const route of ['/', '/work/']) {
     await page.goto(route);
     const link = page.getByRole('link', { name: new RegExp(title) });
@@ -496,6 +500,7 @@ test('recent technical work leads both listings and related navigation', async (
 }) => {
   const ordered = [
     '/work/analytical-applications/',
+    '/work/applied-ai/',
     '/work/analytical-data-platforms/',
     '/work/machine-learning-audit-prioritization/',
   ];
@@ -505,14 +510,7 @@ test('recent technical work leads both listings and related navigation', async (
       await page
         .locator(route === '/' ? '#projects h3 a' : '.work-row')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-    ).toEqual(
-      route === '/'
-        ? [
-            ...ordered,
-            '/work/analytical-applications/#ai-tools-for-audit-analytics',
-          ]
-        : ordered,
-    );
+    ).toEqual(ordered);
   }
   await page.goto('/work/analytical-applications/');
   expect(
@@ -594,6 +592,7 @@ test('local metadata, identity and privacy disclosure remain coherent without th
   );
   for (const path of [
     '/work/analytical-applications/',
+    '/work/applied-ai/',
     '/work/analytical-data-platforms/',
     '/work/machine-learning-audit-prioritization/',
   ]) {
@@ -1090,14 +1089,14 @@ test('Work titles use contextual heading levels without changing their visual ro
   await page.goto('/');
   await expect(page.locator('#projects h3 a')).toHaveCount(4);
   const ai = page.getByRole('link', {
-    name: 'Querying audit data through MCP',
+    name: 'Bringing AI into the Audit Portal',
   });
   await ai.click();
-  await expect(page.locator(':target')).toHaveText(
-    'AI tools for audit analytics',
+  await expect(page.locator('h1')).toHaveText(
+    'Bringing AI into the Audit Portal',
   );
   await page.goto('/work/');
-  await expect(page.locator('.work-list h2.work-title')).toHaveCount(3);
+  await expect(page.locator('.work-list h2.work-title')).toHaveCount(4);
   await expect(page.locator('.work-list h3')).toHaveCount(0);
 });
 
@@ -1180,11 +1179,13 @@ test('About connects experience to capabilities before supporting education', as
   const links = page.getByRole('navigation', { name: 'CPCS case studies' });
   await expect(links.getByRole('link')).toHaveText([
     'Audit Portal case study',
+    'AI engineering case study',
     'Analytical data platform case study',
     'Machine-learning case study',
   ]);
   for (const [index, path] of [
     '/work/analytical-applications/',
+    '/work/applied-ai/',
     '/work/analytical-data-platforms/',
     '/work/machine-learning-audit-prioritization/',
   ].entries()) {
@@ -1269,7 +1270,7 @@ test('About reflows with text enlarged to 200 percent', async ({
     page
       .getByRole('navigation', { name: 'CPCS case studies' })
       .getByRole('link'),
-  ).toHaveCount(3);
+  ).toHaveCount(4);
   const clipped = await page
     .locator('main')
     .evaluate((main) =>

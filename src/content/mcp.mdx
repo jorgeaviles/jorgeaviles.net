@@ -8,7 +8,13 @@ The TypeScript service runs on Cloudflare Workers and exposes four read-only too
 
 [Explore the project case studies](/work/) · [View the MCP implementation](https://github.com/jorgeaviles/jorgeaviles.net/tree/main/workers/portfolio-api)
 
-The portfolio assistant also retrieves public passages to support its answers. It provides another way to explore the work directly on this site.
+## How I built the portfolio assistant
+
+I wanted a visitor to be able to ask about my work and check the answer against the page I wrote. During the Astro build, I check each selected passage against its source. If I edit a case study and the passage no longer matches, the build flags it.
+
+The TypeScript API retrieves passages for a question and asks a model to select supporting evidence. I wrote evaluation cases that pair questions with the passages an answer should use. For example, a question about whether predictive scores are in use needs the passage about project status. A description of how I trained a model alone would leave that question unanswered.
+
+[Try the assistant](/ask/) or continue below to connect an MCP client to the same public material.
 
 ## Connect an AI application
 

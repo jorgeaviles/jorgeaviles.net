@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "3808a5f7988ba5c0949e22feb14c11506faa0a709bf0c0aae5c927e8ee6ef505",
+  "version": "e3d38eea3f6e36ff964e8e75c1b434234db63dfa22ef4480d57afd15ac181509",
   "documents": [
     {
       "id": "analytical-applications",
       "kind": "project",
       "path": "/work/analytical-applications/",
-      "title": "Designing an audit-tracking workspace",
+      "title": "Building the Audit Portal with .NET and Azure",
       "passages": [
         {
           "id": "portal-purpose",

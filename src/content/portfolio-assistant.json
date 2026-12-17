@@ -3,7 +3,7 @@
     "id": "analytical-applications",
     "kind": "project",
     "path": "/work/analytical-applications/",
-    "title": "Designing an audit-tracking workspace",
+    "title": "Building the Audit Portal with .NET and Azure",
     "file": "src/content/work/analytical-applications.mdx",
     "passages": [
       {

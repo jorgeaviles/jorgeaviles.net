@@ -19,7 +19,8 @@ const research = await getPublishedEntries('research');
         Jorge Avilés · Data engineering &amp; applied AI
       </p>
       <h1>
-        Building <em>data platforms</em> and applications for analytical work.
+        Building <em>data platforms</em>, AI systems and analytical
+        applications.
       </h1>
       <div class="hero-description">
         <HomeIntroduction />
@@ -55,18 +56,6 @@ const research = await getPublishedEntries('research');
           <p>{entry.data.description}</p>
         </article>
       ))}
-      <article>
-        <p class="work-category">AI tools</p>
-        <h3>
-          <a href="/work/analytical-applications/#ai-tools-for-audit-analytics">
-            Querying audit data through MCP <Arrow />
-          </a>
-        </h3>
-        <p>
-          I built a C# MCP server on Azure Functions so an AI client can request
-          billing metrics through read-only queries in Azure Synapse.
-        </p>
-      </article>
     </div>
   </section>
   <section
