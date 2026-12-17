@@ -145,7 +145,7 @@ test('five completed checks show every score, pooled accuracy, and a separate te
   await expect(page.locator('.learning-lab details')).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Test on 18/ })).toHaveCount(0);
   await expect(page.locator('.folds button')).toHaveCount(0);
-  await expect(page.locator('.fold-illustration')).toBeVisible();
+  await expect(page.locator('.ranch-split [data-ranch]')).toHaveCount(90);
   await page
     .getByRole('button', { name: 'Run five validation checks', exact: true })
     .click();
@@ -166,6 +166,21 @@ test('five completed checks show every score, pooled accuracy, and a separate te
       .getByRole('button', { name: new RegExp(`Round ${i + 1}`) })
       .click();
     const m = cv.folds[i].metrics;
+    const ids = (role: string) =>
+      page
+        .locator(`.validation-board [data-role="${role}"] [data-ranch]`)
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute('data-ranch')).sort(),
+        );
+    expect(await ids('Train')).toEqual([...cv.folds[i].trainingIds].sort());
+    expect(await ids('Check')).toEqual([...cv.folds[i].validationIds].sort());
+    expect(await ids('Reserved')).toEqual(
+      fixtures.test.map((r) => r.id).sort(),
+    );
+    await expect(
+      page.locator('.validation-board [data-outcome=Incorrect]'),
+    ).toHaveCount(m.count - m.correct);
+
     await expect(page.getByTestId('fold-result')).toContainText(
       `Round ${i + 1}: ${m.correct} of ${m.count} correct · ${pct(m.accuracy)}`,
     );
@@ -192,6 +207,10 @@ test('five completed checks show every score, pooled accuracy, and a separate te
     pct(final.accuracy),
   );
   await expect(page.getByRole('button', { name: /Test on 18/ })).toBeDisabled();
+  await expect(page.locator('[data-role=Test] [data-ranch]')).toHaveCount(18);
+  await expect(
+    page.locator('[data-role=Test] [data-outcome=Incorrect]'),
+  ).toHaveCount(18 - final.correct);
   const savedFinal = await page.getByTestId('final-result').innerText();
   for (const label of ['Predict profit', 'Profitability']) {
     await page.getByRole('link', { name: label, exact: true }).click();
@@ -457,4 +476,25 @@ test('both training plots and loss curves change from zero while the fitted pred
     await page.getByRole('button', { name: 'Use trained model' }).click();
     await expect(result).toHaveText(fitted);
   }
+});
+
+test('validation playback rotates the held-out group and can pause and replay', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  await open(page, '#evaluation');
+  await page
+    .getByRole('button', { name: 'Run five validation checks' })
+    .click();
+  await page.getByRole('button', { name: 'Pause rounds' }).click();
+  await page.clock.fastForward(4000);
+  await expect(page.locator('[data-role=Check]')).toContainText('Group 1');
+  await page.getByRole('button', { name: 'Play rounds' }).click();
+  for (let i = 2; i <= 5; i++) {
+    await page.clock.fastForward(3100);
+    await expect(page.locator('[data-role=Check]')).toContainText('Group ' + i);
+  }
+  await page.getByRole('button', { name: 'Replay rounds' }).click();
+  await expect(page.locator('[data-role=Check]')).toContainText('Group 1');
 });
