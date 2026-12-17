@@ -3,6 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
 import PortfolioAssistant from '../components/PortfolioAssistant';
 import { configuredEndpoint, PUBLIC_API } from '../lib/portfolio/client';
+import { getPortfolioIndex } from '../lib/portfolio/published-index';
+const index = await getPortfolioIndex();
+const mlProject = index.documents.find(
+  (doc) => doc.id === 'machine-learning-audit-prioritization',
+);
+const framework = mlProject?.passages.find(
+  (passage) => passage.id === 'ml-framework',
+);
+if (!mlProject || !framework)
+  throw new Error('Missing published ML framework passage');
+const mlExcerpt = {
+  status: 'answered' as const,
+  answer: framework.text,
+  references: [{ title: mlProject.title, url: mlProject.path }],
+  indexVersion: index.version,
+};
 const endpoint = configuredEndpoint(
   import.meta.env.PUBLIC_PORTFOLIO_API_URL ?? PUBLIC_API,
 );
@@ -17,9 +33,13 @@ const endpoint = configuredEndpoint(
     title="A question about the work?"
     description="Find a starting point in the published projects, professional background, and research."
   />
-  <div class="reading-column">
+  <div class="ask-layout">
     <div>
-      <PortfolioAssistant endpoint={endpoint} client:load />
+      <PortfolioAssistant
+        endpoint={endpoint}
+        mlExcerpt={mlExcerpt}
+        client:load
+      />
       <noscript>
         <p>
           Enable JavaScript to ask a question, or explore the source pages
@@ -37,8 +57,30 @@ const endpoint = configuredEndpoint(
 </BaseLayout>
 
 <style is:global>
-  .portfolio-assistant {
+  .portfolio-assistant form,
+  .assistant-result {
     max-width: var(--measure-reading);
+  }
+  .assistant-suggestions {
+    background: var(--light-green);
+    padding: 24px;
+    align-self: start;
+  }
+  @media (min-width: 960px) {
+    .ask-layout .portfolio-assistant {
+      display: grid;
+      grid-template-columns: minmax(0, 690px) minmax(220px, 320px);
+      gap: 0 40px;
+      justify-content: space-between;
+    }
+    .ask-layout .portfolio-assistant > * {
+      grid-column: 1;
+    }
+    .ask-layout .assistant-suggestions {
+      grid-column: 2;
+      grid-row: 1/4;
+      margin-top: 0;
+    }
   }
   .portfolio-assistant label {
     display: block;

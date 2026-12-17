@@ -29,7 +29,7 @@ if (process.env.MCP_ENABLED === 'true') {
     assert.equal(
       (await client.callTool({ name: 'list_projects', arguments: {} }))
         .structuredContent.projects.length,
-      3,
+      4,
     );
   } finally {
     await client.close();

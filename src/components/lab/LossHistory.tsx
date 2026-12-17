@@ -1,3 +1,4 @@
+import { TRAINING_STEPS } from '../../lib/ml/ranches';
 import type { Experiment } from '../../lib/ml/experiment';
 import { fmt } from '../../lib/ml/presentation';
 export function LossHistory({
@@ -11,7 +12,8 @@ export function LossHistory({
     first = history[0],
     last = history[history.length - 1];
   const top = Math.max(...history.map((p) => p.loss), Number.EPSILON) * 1.05;
-  const x = (step: number) => 62 + (step / Math.max(1, last.step)) * 206;
+  const horizon = TRAINING_STEPS[logistic ? 'logistic' : 'linear'];
+  const x = (step: number) => 62 + (step / horizon) * 206;
   const y = (loss: number) => 90 - (loss / top) * 68;
   return (
     <figure className="loss-history">
@@ -51,7 +53,7 @@ export function LossHistory({
           0
         </text>
         <text x="270" y="110" textAnchor="end">
-          {last.step} {last.step === 1 ? 'step' : 'steps'}
+          {horizon} steps
         </text>
       </svg>
       <p>
