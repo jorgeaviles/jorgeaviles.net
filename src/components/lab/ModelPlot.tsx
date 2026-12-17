@@ -16,12 +16,16 @@ export function ModelPlot({
   cattle,
   feed,
   inspected,
+  base,
+  changed,
 }: {
   kind: Kind;
   fit: Fit;
   cattle: number;
   feed: number;
   inspected?: Ranch;
+  base: { cattle: number; feed: number };
+  changed: boolean;
 }) {
   const logistic = kind === 'logistic',
     x = (v: number) => 100 + ((v - 50) / 450) * 510;
@@ -49,6 +53,7 @@ export function ModelPlot({
   return (
     <figure className="ranch-plot">
       <figcaption>
+        {changed && <strong>Blue ring = baseline. </strong>}
         {logistic
           ? 'Probability of profitability'
           : 'Observed profit and the fitted line'}
@@ -179,6 +184,20 @@ export function ModelPlot({
             stroke="#272d29"
             strokeDasharray="3 3"
           />
+        )}
+        {changed && (
+          <g
+            data-testid="baseline-marker"
+            stroke="#235b88"
+            fill="white"
+            strokeWidth="3"
+          >
+            <circle
+              r="10"
+              cx={x(base.cattle)}
+              cy={y(logistic ? base.feed : predictProfit(fit, base.cattle))}
+            />
+          </g>
         )}
         <g
           data-testid="prediction-marker"

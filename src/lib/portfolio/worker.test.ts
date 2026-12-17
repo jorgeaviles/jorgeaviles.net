@@ -47,7 +47,8 @@ describe('approved public-content service', () => {
   it('has deterministic versioning, exact approved text, and public source URLs', () => {
     expect(index.schemaVersion).toBe(1);
     expect(index.version).toMatch(/^[a-f0-9]{64}$/);
-    expect(listProjects()).toHaveLength(3);
+    expect(listProjects()).toHaveLength(4);
+    expect(getCaseStudy('applied-ai')?.path).toBe('/work/applied-ai/');
     expect(getResearch()).toHaveLength(1);
     expect(getCaseStudy('../../.env')).toBeNull();
     expect(getCaseStudy('analytical-applications')?.path).toBe(

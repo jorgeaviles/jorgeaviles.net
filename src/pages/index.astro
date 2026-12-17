@@ -1,12 +1,9 @@
 ---
 import HomeExperience from '../content/home-experience.mdx';
-import EducationSection from '../components/EducationSection.astro';
 import HomeResearch from '../content/home-research.mdx';
 import HomeIntroduction from '../content/home-introduction.mdx';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkList from '../components/WorkList.astro';
 import Arrow from '../components/Arrow.astro';
-import { site } from '../config/site';
 import { getPublishedEntries } from '../lib/content';
 const work = (await getPublishedEntries('work')).filter(
   (entry) => entry.data.featured && entry.data.workType === 'project',
@@ -17,24 +14,57 @@ const research = await getPublishedEntries('research');
 <BaseLayout>
   <section class="home-intro">
     <div class="hero-main">
-      <p class="eyebrow">
-        <span class="small-rule" aria-hidden="true"></span>
-        {site.name} · Analyst & developer
-      </p>
-      <h1>
-        Building <em>data platforms</em> and applications for analytical work.
-      </h1>
-      <div class="hero-description">
-        <HomeIntroduction />
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="small-rule" aria-hidden="true"></span>
+          Jorge Avilés · Data engineering &amp; applied AI
+        </p>
+        <h1>
+          Building <em>data platforms</em>, AI systems and analytical
+          applications.
+        </h1>
+        <div class="hero-description">
+          <HomeIntroduction />
+        </div>
+        <div class="hero-links">
+          <a class="button" href="#projects">
+            View technical case studies <Arrow />
+          </a>
+          <a class="text-link" href="#experience">
+            Experience & education <Arrow />
+          </a>
+        </div>
       </div>
-      <div class="hero-links">
-        <a class="button" href="#projects">
-          View technical case studies <Arrow />
-        </a>
-        <a class="text-link" href="#experience">
-          Experience & education <Arrow />
-        </a>
-      </div>
+      {[
+        'analytical-applications',
+        'applied-ai',
+        'analytical-data-platforms',
+        'machine-learning-audit-prioritization',
+      ].every((id) => work.some((entry) => entry.id === id)) && (
+        <figure class="architecture">
+          <figcaption>How the work connects</figcaption>
+          <a href="/work/analytical-data-platforms/">
+            Data platform <small>PySpark · Synapse</small>
+          </a>
+          <svg viewBox="0 0 320 32" aria-hidden="true">
+            <path d="M160 0V16H80V32M160 16H240V32" />
+          </svg>
+          <div>
+            <a href="/work/machine-learning-audit-prioritization/">
+              Predictive ML<small>Experimental</small>
+            </a>
+            <a href="/work/applied-ai/">
+              Applied AI<small>Foundry · MCP</small>
+            </a>
+          </div>
+          <svg viewBox="0 0 320 32" aria-hidden="true">
+            <path d="M240 0V16H160V32" />
+          </svg>
+          <a href="/work/analytical-applications/">
+            Audit Portal <small>Blazor · .NET</small>
+          </a>
+        </figure>
+      )}
     </div>
   </section>
   <section
@@ -42,13 +72,59 @@ const research = await getPublishedEntries('research');
     class="home-work portfolio-section"
     aria-labelledby="selected-work"
   >
-    <div class="section-heading">
+    <h2 id="selected-work">Selected work</h2>
+    <a class="all-work text-link" href="/work/">
+      All case studies <Arrow />
+    </a>
+    <div class="project-grid">
+      {work.map((entry) => (
+        <article>
+          <p class="work-category">{entry.data.category}</p>
+          <h3>
+            <a href={`/work/${entry.id}/`}>
+              {entry.data.title} <Arrow />
+            </a>
+          </h3>
+          <p>{entry.data.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+  <section
+    id="explore"
+    class="portfolio-section"
+    aria-labelledby="explore-title"
+  >
+    <h2 id="explore-title">Try the tools</h2>
+    <div class="portfolio-tools">
       <div>
-        <p class="eyebrow">Selected work</p>
-        <h2 id="selected-work">Applications, data & machine learning.</h2>
+        <h3>
+          <a href="/ask/">
+            Ask about my work <Arrow />
+          </a>
+        </h3>
+        <p>Ask a question and follow the answer back to its case study.</p>
+      </div>
+      <div>
+        <h3>
+          <a href="/mcp/">
+            Portfolio MCP server <Arrow />
+          </a>
+        </h3>
+        <p>Connect an AI app to search my public projects and research.</p>
+      </div>
+      <div>
+        <h3>
+          <a href="/lab/">
+            ML Lab <Arrow />
+          </a>
+        </h3>
+        <p>
+          Change a ranch’s costs and see how its predicted chance of profit
+          changes.
+        </p>
       </div>
     </div>
-    <WorkList entries={work} expanded />
   </section>
   <section
     id="experience"
@@ -57,19 +133,41 @@ const research = await getPublishedEntries('research');
   >
     <h2 id="experience-title">Experience</h2>
     <HomeExperience />
+    <a class="text-link" href="/about/">
+      View my full background <Arrow />
+    </a>
   </section>
-  <EducationSection />
+  <section
+    id="education"
+    class="portfolio-section"
+    aria-labelledby="education-heading"
+  >
+    <h2 id="education-heading">Education</h2>
+    <div class="background-pair">
+      <div>
+        <h3>Boston University</h3>
+        <p>
+          M.S. in Computer Science and Artificial Intelligence · Expected May
+          2028
+        </p>
+      </div>
+      <div>
+        <h3>Suffolk University</h3>
+        <p>Bachelor of Arts in Economics · 2011</p>
+      </div>
+    </div>
+    <a class="text-link" href="/about/#education">
+      Education and technical coursework <Arrow />
+    </a>
+  </section>
   <section
     id="research"
     class="portfolio-section home-research"
     aria-labelledby="research-title"
   >
-    <h2 id="research-title">Research &amp; inquiry</h2>
+    <h2 id="research-title">Research assistance</h2>
     {research.map((entry) => (
       <article class="research-entry">
-        <div class="research-meta">
-          <span class="mono-label">Acknowledged research assistance</span>
-        </div>
         <div>
           <h3>{entry.data.title}</h3>
           <div class="prose">
@@ -85,9 +183,234 @@ const research = await getPublishedEntries('research');
         </div>
       </article>
     ))}
-    <p class="section-footnote">
-      For a separate hands-on example with independently fabricated data,{' '}
-      <a href="/lab/">explore the machine-learning Lab</a>.
-    </p>
   </section>
 </BaseLayout>
+
+<style>
+  .home-intro {
+    padding-block: clamp(32px, 5vw, 64px);
+  }
+  .hero-main {
+    display: grid;
+    gap: 36px;
+    align-items: center;
+  }
+  .hero-copy h1 {
+    font-size: clamp(38px, 4.4vw, 64px);
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .hero-description {
+    font-size: 17px;
+    max-width: 57ch;
+    margin-top: 22px;
+  }
+  .architecture {
+    background: var(--light-green);
+    padding: clamp(20px, 3vw, 40px);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    color: var(--green);
+    background-image: radial-gradient(#b6caba 0.8px, transparent 0.8px);
+    background-size: 14px 14px;
+  }
+  .architecture figcaption {
+    font: 600 12px var(--font-sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    background: var(--light-green);
+  }
+  .architecture div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 12px;
+  }
+  .architecture a {
+    background: var(--paper);
+    padding: 12px 6px;
+    border: 1px solid #96afa0;
+    font: 1.18rem var(--font-serif);
+    text-decoration: none;
+  }
+  .architecture > a {
+    width: 70%;
+  }
+  .architecture > a:last-child {
+    background: var(--green);
+    color: white;
+  }
+  .architecture a:hover {
+    text-decoration: underline;
+  }
+  .architecture small {
+    display: block;
+    margin-top: 5px;
+    font: 13px var(--font-sans);
+  }
+  .architecture svg {
+    width: 100%;
+    stroke: currentColor;
+    fill: none;
+  }
+  @media (min-width: 900px) {
+    .hero-main {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 5vw;
+    }
+  }
+  @media (max-width: 899px) {
+    .architecture {
+      max-width: 440px;
+      width: 100%;
+      justify-self: center;
+    }
+    .architecture a {
+      font-size: 1rem;
+    }
+    .architecture small {
+      font-size: 12px;
+    }
+    .architecture figcaption {
+      margin-bottom: 12px;
+    }
+    .architecture svg {
+      max-height: 28px;
+    }
+  }
+  #projects {
+    position: relative;
+  }
+  .all-work {
+    justify-self: start;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 650px) {
+    .all-work {
+      position: absolute;
+      right: 0;
+      top: 54px;
+    }
+  }
+  #explore {
+    background: var(--green);
+    color: white;
+    padding: clamp(22px, 4vw, 46px);
+    margin-bottom: 40px;
+  }
+  #explore a,
+  #explore h2,
+  #explore h3 {
+    color: white;
+  }
+  #explore p {
+    color: #e4eee8;
+  }
+  #explore .portfolio-tools > div {
+    border-color: #739386;
+  }
+  .project-grid {
+    counter-reset: project;
+  }
+  .project-grid article {
+    counter-increment: project;
+  }
+  .project-grid .work-category::before {
+    content: counter(project, decimal-leading-zero) ' / ';
+    font-family: var(--font-mono);
+  }
+  .hero-links {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .portfolio-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .portfolio-section > .text-link {
+    justify-self: start;
+    min-height: 44px;
+  }
+  #experience :global(.resume-entry:last-of-type) {
+    border-bottom: none;
+    padding-bottom: 12px;
+  }
+  .portfolio-section h3 {
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .portfolio-section a :global(.arrow) {
+    width: 16px;
+    vertical-align: middle;
+  }
+  @media (min-width: 960px) {
+    #experience,
+    #education,
+    #research {
+      grid-template-columns: minmax(200px, 1fr) minmax(0, 2.5fr);
+      column-gap: 40px;
+    }
+    :is(#experience, #education, #research) > :global(:not(h2)) {
+      grid-column: 2;
+    }
+    :is(#experience, #education, #research) > h2 {
+      grid-row: 1;
+    }
+    .portfolio-section > h2 {
+      margin-bottom: 24px;
+    }
+  }
+  .project-grid,
+  .background-pair,
+  .portfolio-tools {
+    display: grid;
+    gap: 24px 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .project-grid article,
+  .portfolio-tools > div {
+    border-top: 1px solid var(--line);
+    padding-block: 20px 4px;
+  }
+  .project-grid h3,
+  .portfolio-tools h3,
+  .background-pair h3 {
+    margin-block: 6px 10px;
+  }
+  .project-grid a,
+  .portfolio-tools a {
+    color: var(--green);
+    text-decoration: none;
+  }
+  .project-grid a:hover,
+  .portfolio-tools a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .project-grid p,
+  .background-pair p,
+  .portfolio-tools p {
+    max-width: 60ch;
+    color: var(--muted);
+  }
+  .project-grid .work-category {
+    color: var(--green);
+  }
+  .background-pair {
+    margin-bottom: 24px;
+  }
+  .portfolio-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 720px) {
+    .project-grid,
+    .background-pair,
+    .portfolio-tools {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+</style>

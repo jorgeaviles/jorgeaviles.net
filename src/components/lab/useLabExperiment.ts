@@ -33,7 +33,7 @@ export function useLabExperiment() {
   useEffect(() => {
     if (!state.running) return;
     const timer = window.setInterval(
-      () => dispatch({ type: 'step' }),
+      () => dispatch({ type: 'frame' }),
       reduced ? 500 : 180,
     );
     return () => window.clearInterval(timer);

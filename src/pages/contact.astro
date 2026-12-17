@@ -22,6 +22,15 @@ import { site } from '../config/site';
       <a class="text-link" href={`mailto:${site.email}`}>
         Write an email <Arrow diagonal />
       </a>
+      <button
+        type="button"
+        hidden
+        class="copy-action"
+        data-copy={site.email}
+        data-confirmation="Email address copied"
+      >
+        Copy email
+      </button>
     </section>
     <section class="contact-profile" aria-label="GitHub profile">
       <p class="work-category">Projects & professional profile</p>
