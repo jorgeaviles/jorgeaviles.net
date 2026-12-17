@@ -1,0 +1,73 @@
+---
+title: Bringing AI into the Audit Portal
+description: I connected a Microsoft Foundry agent to analytical tools and built Blazor components that let auditors check answers against their sources.
+category: AI engineering
+order: 2
+featured: true
+overview:
+  purpose: Help auditors investigate questions about records and documents.
+  role: I built the C# services that route requests and the Blazor interface that presents answers, references and analytical results.
+  technologies:
+    - Microsoft Foundry
+    - Azure OpenAI
+    - Blazor
+    - C# / MCP
+    - Azure Functions
+    - Azure Synapse
+  capabilities: Document retrieval, conversational assistance and structured queries.
+  engineering: Task-specific model configuration and source verification.
+  context: Application engineering for audit review.
+---
+
+## From ranking bills to answering questions
+
+My [machine-learning work](/work/machine-learning-audit-prioritization/) asked whether historical outcomes could help prioritize bills for review. Inside the [Audit Portal](/work/analytical-applications/), I had a different problem. Once an auditor opens a record, how can they check what happened, find the document that explains it and verify a figure?
+
+A language model can help explain a passage. For a billing total, I want the database to do the arithmetic. That distinction shaped how I built the application.
+
+## How a question reaches the database
+
+**Synthetic example.** Imagine a reviewer asks, “How much was billed in April compared with March?” The following figures are independently fabricated.
+
+<figure className="question-flow">
+  <ol>
+    <li>
+      <strong>Blazor chat</strong> The reviewer asks the question in the
+      application.
+    </li>
+    <li>
+      <strong>Foundry agent</strong> The agent can request a billing metric
+      through a defined tool.
+    </li>
+    <li>
+      <strong>C# and Azure Functions</strong> My read-only Model Context
+      Protocol (MCP) server runs the corresponding query against Azure Synapse.
+    </li>
+    <li>
+      <strong>Results for review</strong> March came to $8,000 and April to
+      $8,600. The reviewer can check both figures alongside the explanation of
+      the $600 increase.
+    </li>
+  </ol>
+</figure>
+
+I chose a set of specific operations so I could define what each tool accepts and what it returns. The agent can ask for a metric without writing SQL. The database can establish the change in the total. Explaining why it changed takes more evidence.
+
+## Choosing a model for each task
+
+I built a C# service that selects an AI client by task. That lets me configure model deployments independently of the Razor components that display the results.
+
+- **Conversation.** I use a versioned Microsoft Foundry agent for questions that may require several steps, including retrieving context and calling analytical tools.
+- **Document preparation.** Separate Azure OpenAI calls prepare material for retrieval and generate document descriptions. I can change the deployment for one of those tasks without changing the chat agent.
+- **Finding passages.** Embeddings let the application compare the meaning of a question with passages from documents, even when the wording differs.
+- **Interpreting a search.** I built a service that translates a request into proposed filters. C# checks the structure and allowed values before accepting a proposal. An unsupported request can return no proposal.
+
+## Designing for verification in Blazor
+
+An answer can start appearing before the application finishes checking its references. I made that timing visible in the chat transcript. The component marks the response as a draft while checks are underway, so an auditor can tell when an answer is still taking shape.
+
+I also built a separate component for structured billing results. A reviewer can inspect the figures directly and follow document references to read the underlying text. These are different ways of checking an answer, and each needs its own place in the interface.
+
+## Try a public example
+
+I built a separate [portfolio assistant](/ask/) that answers questions about my public work. Ask how I evaluate a classifier, then follow the source link to check the explanation. The [portfolio MCP service](/mcp/) describes how I made those public passages available to other AI clients.

@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { RanchInspector } from './RanchInspector';
+import { useEffect, useRef, useState } from 'react';
+import { RanchSplit, FinalRanches } from './RanchSplit';
 import { pct } from '../../lib/ml/presentation';
 import type { Metrics } from '../../lib/ml/ranches';
 import type { LabController } from './useLabExperiment';
@@ -38,78 +40,137 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
   const result = state.validation,
     selected = result?.folds[state.fold],
     final = state.finished;
+  const [playing, setPlaying] = useState(false);
+  const [inspected, setInspected] = useState<string | null>(null);
+  function inspect(id: string) {
+    setPlaying(false);
+    setInspected(id);
+  }
+  const board = useRef<HTMLDivElement>(null);
+  const last = result !== null && state.fold === result.folds.length - 1;
+  const select = (value: number) => {
+    setPlaying(false);
+    dispatch({ type: 'fold', value });
+  };
+  useEffect(() => {
+    if (!playing || !result) return;
+    if (last) {
+      setPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(
+      () => dispatch({ type: 'fold', value: state.fold + 1 }),
+      3000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [playing, result, state.fold, last, dispatch]);
   const previousResult = useRef(result);
   const firstRound = useRef<HTMLButtonElement>(null);
   const runButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (result !== previousResult.current) {
-      (result ? firstRound : runButton).current?.focus();
+      (result ? firstRound : runButton).current?.focus({ preventScroll: true });
+      board.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
       previousResult.current = result;
     }
   }, [result]);
   return (
     <div className="ranch-evaluation">
-      <p className="lesson-instruction">
-        Run five checks: train the profitability classifier on four groups of
-        ranches and predict the fifth.
-      </p>
+      {inspected && (
+        <RanchInspector
+          id={inspected}
+          state={state}
+          onClose={() => setInspected(null)}
+        />
+      )}
       <section aria-labelledby="validation-heading">
         <h3 id="validation-heading">Stage 1 · Cross-validation</h3>
-        <p>72 development ranches, split into five groups.</p>
-        {result ? (
-          <>
-            <p id="fold-inspection-help">
-              Five checks complete. Scores show correct/total. Select a saved
-              result to inspect it; no new model runs.
-            </p>
-            <div
-              className="folds"
-              role="group"
-              aria-label="Inspect completed validation checks"
-              aria-describedby="fold-inspection-help"
-            >
-              {result.folds.map((fold, i) => (
+        <p className="lesson-instruction">
+          Each round trains a new classifier on four groups of ranches. Follow
+          the blue row to see which ranches it predicts without seeing their
+          outcomes.
+        </p>
+        <p className="fold-caption">
+          Select a ranch number to pause and inspect it.
+        </p>
+        <div className="validation-board" ref={board}>
+          {result && selected ? (
+            <>
+              <div className="round-controls">
                 <button
-                  key={i}
-                  ref={i === 0 ? firstRound : undefined}
-                  aria-pressed={state.fold === i}
-                  onClick={() => dispatch({ type: 'fold', value: i })}
+                  className="ranch-primary"
+                  onClick={() => {
+                    if (last) dispatch({ type: 'fold', value: 0 });
+                    setPlaying(!playing);
+                  }}
                 >
-                  <span>Round {i + 1}</span>
-                  <b data-testid="fold-score">{pct(fold.metrics.accuracy)}</b>
-                  <span>
-                    {fold.metrics.correct}/{fold.metrics.count}
-                    <span className="sr-only"> correct</span>
-                  </span>
+                  {last
+                    ? 'Replay rounds'
+                    : playing
+                      ? 'Pause rounds'
+                      : 'Play rounds'}
                 </button>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-            <div
-              className="folds fold-illustration"
-              role="img"
-              aria-label="Example round: train on groups 1 to 4 and check group 5"
-            >
-              {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i}>
-                  <span>Group {i + 1}</span>
-                  <b>{i === 4 ? 'Check' : 'Train'}</b>
-                </div>
-              ))}
-            </div>
-            <p className="fold-caption">
-              One round illustrated. The checked group changes each round.
-            </p>
+                <span>
+                  Round {state.fold + 1} of {result.folds.length} ·{' '}
+                  {selected.trainingIds.length} training ·{' '}
+                  {selected.validationIds.length} held out
+                </span>
+              </div>
+              <div
+                className="folds"
+                role="group"
+                aria-label="Inspect completed validation checks"
+              >
+                {result.folds.map((fold, i) => (
+                  <button
+                    key={i}
+                    ref={i === 0 ? firstRound : undefined}
+                    aria-pressed={state.fold === i}
+                    onClick={() => select(i)}
+                  >
+                    <span>Round {i + 1}</span>
+                    <b data-testid="fold-score">{pct(fold.metrics.accuracy)}</b>
+                    <span>
+                      {fold.metrics.correct}/{fold.metrics.count}
+                      <span className="sr-only"> correct</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p
+                role="status"
+                aria-live={playing ? 'off' : 'polite'}
+                data-testid="fold-result"
+              >
+                Round {state.fold + 1}: {selected.metrics.correct} of{' '}
+                {selected.metrics.count} correct ·{' '}
+                {pct(selected.metrics.accuracy)}. Group {state.fold + 1} was
+                held out.
+              </p>
+            </>
+          ) : (
             <button
               ref={runButton}
               className="ranch-primary"
-              onClick={() => dispatch({ type: 'validate' })}
+              onClick={() => {
+                dispatch({ type: 'validate' });
+                setPlaying(
+                  !window.matchMedia('(prefers-reduced-motion: reduce)')
+                    .matches,
+                );
+              }}
             >
               Run five validation checks
             </button>
-          </>
+          )}
+          <RanchSplit onInspect={inspect} round={state.fold} results={result} />
+        </div>
+        {result && (
+          <p className="fold-caption">
+            Select any round to pause and inspect its saved predictions. Each of
+            the 72 ranches gets checked once. The 18 reserved ranches never
+            enter these five rounds.
+          </p>
         )}
         <div
           className="ranch-validation-result"
@@ -129,19 +190,6 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
                 when each was held out from training. That’s{' '}
                 <strong>{pct(result.pooled.accuracy)} accuracy</strong>
               </p>
-              <p data-testid="fold-result">
-                Round {state.fold + 1}: {selected.metrics.correct} of{' '}
-                {selected.metrics.count} correct ·{' '}
-                {pct(selected.metrics.accuracy)}. Trained on the other{' '}
-                {selected.trainingIds.length} ranches.
-              </p>
-              <p>
-                Each round predicts its held-out ranches once. Each round checks
-                a different group, so its score varies. This is the same kind of
-                classifier as Lesson 2, fitted afresh each round. This
-                evaluation uses a fixed training schedule for comparable
-                results.
-              </p>
             </>
           )}
         </div>
@@ -157,7 +205,10 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
           <button
             className="ranch-primary"
             disabled={!!final}
-            onClick={() => dispatch({ type: 'test' })}
+            onClick={() => {
+              setPlaying(false);
+              dispatch({ type: 'test' });
+            }}
           >
             Test on 18 untouched ranches
           </button>
@@ -167,6 +218,10 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
               role="status"
               aria-live="polite"
             >
+              <FinalRanches
+                onInspect={inspect}
+                predictions={final.predictions}
+              />
               <p data-testid="final-result">
                 <strong>
                   {final.metrics.correct} of {final.metrics.count} correct
@@ -182,7 +237,12 @@ export function EvaluationLesson({ state, dispatch }: LabController) {
                 Your assessment stays saved as you explore training in Lessons 1
                 and 2.
               </p>
-              <button onClick={() => dispatch({ type: 'reset-evaluation' })}>
+              <button
+                onClick={() => {
+                  setPlaying(false);
+                  dispatch({ type: 'reset-evaluation' });
+                }}
+              >
                 Reset validation exercise
               </button>
             </div>

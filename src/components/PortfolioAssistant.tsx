@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { site } from '../config/site';
+import { useEffect, useRef, useState } from 'react';
+import { copyText } from '../lib/feedback';
 import { requestAnswer } from '../lib/portfolio/client';
 import { LIMITS, type AskResponse } from '../lib/portfolio/types';
 
+const mlQuestion = 'How did Jorge use Spark ML for audit prioritization?';
 const suggestions = [
+  mlQuestion,
   'What did Jorge build with Blazor?',
-  'What is the status of the machine-learning program?',
   'What was his contribution to the cattle-ranch research?',
 ];
 export default function PortfolioAssistant({
   endpoint,
+  mlExcerpt,
 }: {
   endpoint: string | null;
+  mlExcerpt: AskResponse;
 }) {
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,13 +40,12 @@ export default function PortfolioAssistant({
   useEffect(() => {
     if (result) resultHeading.current?.focus();
   }, [result]);
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submit(prompt: string) {
     if (
       !endpoint ||
       inFlight.current ||
       Date.now() < waitUntil ||
-      !question.trim()
+      !prompt.trim()
     )
       return;
     inFlight.current = true;
@@ -52,8 +56,12 @@ export default function PortfolioAssistant({
     controller.current = abort;
     const timeout = setTimeout(() => abort.abort(), 20_000);
     try {
-      const answer = await requestAnswer(endpoint, question, abort.signal);
-      setResult(answer);
+      const answer = await requestAnswer(endpoint, prompt, abort.signal);
+      setResult(
+        answer.status === 'unsupported' && prompt.trim() === mlQuestion
+          ? mlExcerpt
+          : answer,
+      );
       setMessage('');
       setWaitUntil(Date.now() + 5_000);
     } catch (error) {
@@ -81,7 +89,13 @@ export default function PortfolioAssistant({
           pages below.
         </p>
       )}
-      <form onSubmit={submit} aria-label="Ask about the portfolio">
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit(question);
+        }}
+        aria-label="Ask about the portfolio"
+      >
         <label htmlFor="portfolio-question">Your question</label>
         <p id="question-help">
           Ask about the published projects, background, or research. Please
@@ -110,7 +124,7 @@ export default function PortfolioAssistant({
               ? 'Finding sources…'
               : waiting
                 ? 'Please wait before asking again'
-                : 'Ask a question'}
+                : 'Get answer'}
           </button>
           <button
             type="button"
@@ -131,25 +145,6 @@ export default function PortfolioAssistant({
           <a href="/privacy/#portfolio-assistant-privacy">Privacy details</a>.
         </p>
       </form>
-      <div className="assistant-suggestions" aria-label="Suggested questions">
-        <p className="eyebrow">A place to start</p>
-        <ul>
-          {suggestions.map((suggestion) => (
-            <li key={suggestion}>
-              <button
-                type="button"
-                disabled={!endpoint || busy}
-                onClick={() => {
-                  setQuestion(suggestion);
-                  input.current?.focus();
-                }}
-              >
-                {suggestion}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
       <p
         role="status"
         aria-live="polite"
@@ -161,10 +156,43 @@ export default function PortfolioAssistant({
       {result && (
         <section className="assistant-result" aria-labelledby="answer-heading">
           <h2 ref={resultHeading} id="answer-heading" tabIndex={-1}>
-            {result.status === 'answered'
-              ? 'From the public sources'
-              : 'No supported answer'}
+            {result.status === 'answered' ? 'Answer' : 'No supported answer'}
           </h2>
+          {result.status === 'answered' &&
+            typeof navigator.clipboard?.writeText === 'function' && (
+              <button
+                type="button"
+                className="copy-action"
+                onClick={() => {
+                  const text =
+                    result.sentences
+                      ?.map(
+                        (s) =>
+                          s.text +
+                          ' ' +
+                          s.sourceIndexes
+                            .map((i) => '[' + (i + 1) + ']')
+                            .join(' '),
+                      )
+                      .join(' ') ?? result.answer;
+                  const sources = result.references.map(
+                    (r, i) =>
+                      '[' +
+                      (i + 1) +
+                      '] ' +
+                      r.title +
+                      ' — ' +
+                      new URL(r.url, site.url).href,
+                  );
+                  void copyText(
+                    [text, ...sources].join('\n\n'),
+                    'Answer and sources copied',
+                  );
+                }}
+              >
+                Copy answer
+              </button>
+            )}
           {result.sentences ? (
             <p>
               {result.sentences.map((sentence, i) => (
@@ -208,6 +236,25 @@ export default function PortfolioAssistant({
           )}
         </section>
       )}
+      <div className="assistant-suggestions" aria-label="Suggested questions">
+        <p className="eyebrow">Ask an example question</p>
+        <ul>
+          {suggestions.map((suggestion) => (
+            <li key={suggestion}>
+              <button
+                type="button"
+                disabled={!endpoint || busy || waiting}
+                onClick={() => {
+                  setQuestion(suggestion);
+                  void submit(suggestion);
+                }}
+              >
+                {suggestion}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

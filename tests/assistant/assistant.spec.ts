@@ -56,7 +56,6 @@ async function accessible(page: Page) {
 }
 test('one deliberate keyboard submission returns cited passages and fits the viewport', async ({
   page,
-  browserName,
 }, testInfo) => {
   const requests = await mock(page);
   await ready(page);
@@ -64,30 +63,17 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   expect(requests).toHaveLength(0);
   await page
     .getByRole('button', {
-      name: 'What is the status of the machine-learning program?',
+      name: 'How did Jorge use Spark ML for audit prioritization?',
     })
-    .click();
-  expect(requests).toHaveLength(0);
-  await expect(page.getByLabel('Your question')).toBeFocused();
-  await page.keyboard.press(
-    browserName === 'webkit' && process.platform === 'darwin'
-      ? 'Alt+Tab'
-      : 'Tab',
-  );
-  await expect(
-    page.getByRole('button', { name: 'Ask a question', exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'From the public sources' }),
-  ).toBeFocused();
+    .press('Enter');
+  await expect(page.getByRole('heading', { name: 'Answer' })).toBeFocused();
   await expect(page.getByText(answer.answer)).toBeVisible();
   await expect(
     page.getByRole('link', { name: answer.references[0].title }),
   ).toHaveAttribute('href', answer.references[0].url);
   expect(requests).toHaveLength(1);
   expect(JSON.parse(requests[0])).toEqual({
-    question: 'What is the status of the machine-learning program?',
+    question: 'How did Jorge use Spark ML for audit prioritization?',
   });
   await accessible(page);
   await page.screenshot({
@@ -97,9 +83,28 @@ test('one deliberate keyboard submission returns cited passages and fits the vie
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.getByLabel('Your question')).toHaveValue('');
   await expect(page.getByLabel('Your question')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Answer' })).toHaveCount(0);
+});
+test('the ML example cites the published passage when retrieval declines', async ({
+  page,
+}) => {
+  const requests = await mock(page, {
+    ...answer,
+    status: 'unsupported',
+    references: [],
+  });
+  await ready(page);
+  await page
+    .getByRole('button', {
+      name: 'How did Jorge use Spark ML for audit prioritization?',
+    })
+    .click();
+  const result = page.getByRole('region', { name: 'Answer', exact: true });
+  await expect(result).toContainText('The modeling engine is Spark ML');
   await expect(
-    page.getByRole('heading', { name: 'From the public sources' }),
-  ).toHaveCount(0);
+    result.getByRole('link', { name: answer.references[0].title }),
+  ).toHaveAttribute('href', '/work/machine-learning-audit-prioritization/');
+  expect(requests).toHaveLength(1);
 });
 test('unsupported questions have a clear fallback and no invented source links', async ({
   page,
@@ -113,9 +118,7 @@ test('unsupported questions have a clear fallback and no invented source links',
   });
   await ready(page);
   await page.getByLabel('Your question').fill('What is the weather on Mars?');
-  await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Get answer', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'No supported answer' }),
   ).toBeVisible();
@@ -131,9 +134,7 @@ test('rate limits and quota failures never automatically retry or bypass cooldow
   const requests = await mock(page, answer, 429);
   await ready(page);
   await page.getByLabel('Your question').fill('Describe the Audit Portal.');
-  await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Get answer', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('request limit');
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await page.getByLabel('Your question').fill('Describe the data platform.');
@@ -144,14 +145,12 @@ test('rate limits and quota failures never automatically retry or bypass cooldow
   expect(requests).toHaveLength(1);
   await page.clock.fastForward(31_000);
   await expect(
-    page.getByRole('button', { name: 'Ask a question', exact: true }),
+    page.getByRole('button', { name: 'Get answer', exact: true }),
   ).toBeEnabled();
   expect(requests).toHaveLength(1);
   await page.unroute(endpoint);
   const later = await mock(page, answer, 503);
-  await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Get answer', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('free allowance');
   await page.clock.fastForward(61_000);
   expect(later).toHaveLength(1);
@@ -175,9 +174,7 @@ test('rapid submissions and request timeout invoke at most one fetch', async ({
   });
   await ready(page);
   await page.getByLabel('Your question').fill('Describe the Audit Portal.');
-  await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Get answer', exact: true }).click();
   await page.keyboard.press('Enter');
   await expect(
     page.getByRole('button', { name: 'Finding sources…' }),
@@ -197,9 +194,7 @@ test('unsafe or uncited responses are refused and drafts are not browser storage
   });
   await ready(page);
   await page.getByLabel('Your question').fill('Describe the Audit Portal.');
-  await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Get answer', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('unavailable');
   await expect(page.getByRole('link', { name: 'Untrusted' })).toHaveCount(0);
   expect(
@@ -234,12 +229,8 @@ test('conversational sentences have nearby source links and retain keyboard/mobi
   await page
     .getByLabel('Your question')
     .fill('What is the status of the machine-learning program?');
-  await page
-    .getByRole('button', { name: 'Ask a question', exact: true })
-    .click();
-  await expect(
-    page.getByRole('heading', { name: 'From the public sources' }),
-  ).toBeFocused();
+  await page.getByRole('button', { name: 'Get answer', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Answer' })).toBeFocused();
   await expect(
     page.getByRole('link', { name: /Source 1 for sentence/ }),
   ).toHaveCount(2);
@@ -265,12 +256,8 @@ for (const caseId of ['ml-14', 'comparison-19']) {
           ? 'Are completed model evaluations substantiated by the saved notebooks?'
           : 'Compare the application and data platform.',
       );
-    await page
-      .getByRole('button', { name: 'Ask a question', exact: true })
-      .click();
-    await expect(
-      page.getByRole('heading', { name: 'From the public sources' }),
-    ).toBeFocused();
+    await page.getByRole('button', { name: 'Get answer', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Answer' })).toBeFocused();
     await expect(page.locator('.assistant-citation')).toHaveCount(
       record.currentResponse.sentences!.reduce(
         (sum, s) => sum + s.sourceIndexes.length,
@@ -285,3 +272,26 @@ for (const caseId of ['ml-14', 'comparison-19']) {
     });
   });
 }
+
+test('copy answer includes the public sources', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    }),
+  );
+  await mock(page);
+  await ready(page);
+  await page.getByLabel('Your question').fill('What is the modeling status?');
+  await page.getByRole('button', { name: 'Get answer' }).click();
+  await page.getByRole('button', { name: 'Copy answer' }).click();
+  const copied = await page.locator('body').getAttribute('data-copied');
+  expect(copied).toContain(answer.answer);
+  expect(copied).toContain(answer.references[0].url);
+  await expect(page.locator('#site-toast')).toHaveText(
+    'Answer and sources copied',
+  );
+});
