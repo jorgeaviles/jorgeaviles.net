@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Toast from '../components/Toast.astro';
 import { site, navigation } from '../config/site';
 import Arrow from '../components/Arrow.astro';
 import BrandIcon from '../components/BrandIcon.astro';
@@ -105,6 +106,15 @@ const structuredData = {
               <a class="footer-email" href={`mailto:${site.email}`}>
                 {site.email}
               </a>
+              <button
+                type="button"
+                hidden
+                class="copy-action"
+                data-copy={site.email}
+                data-confirmation="Email address copied"
+              >
+                Copy email
+              </button>
               <div class="footer-profiles">
                 <a href={site.github}>
                   <BrandIcon brand="github" /> GitHub <Arrow diagonal />
@@ -134,5 +144,6 @@ const structuredData = {
         </div>
       </footer>
     </div>
+    <Toast />
   </body>
 </html>

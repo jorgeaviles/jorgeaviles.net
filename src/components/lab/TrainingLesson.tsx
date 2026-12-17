@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { notify } from '../../lib/feedback';
 import { ScenarioInput } from './ScenarioInput';
 import { fixtures, developmentRanch } from '../../lib/ml/experiment';
 import {
@@ -121,9 +122,10 @@ export function TrainingLesson({ state, dispatch }: LabController) {
           <div className="scenario-actions">
             <button
               type="button"
-              onClick={() =>
-                setBase({ cattle: state.cattle, feed: state.feed })
-              }
+              onClick={() => {
+                setBase({ cattle: state.cattle, feed: state.feed });
+                notify('Baseline set for this lesson');
+              }}
             >
               Set baseline
             </button>
@@ -192,7 +194,12 @@ export function TrainingLesson({ state, dispatch }: LabController) {
             >
               Train one step
             </button>
-            <button onClick={() => dispatch({ type: 'reset-model' })}>
+            <button
+              onClick={() => {
+                dispatch({ type: 'reset-model' });
+                notify('Training reset to step 0');
+              }}
+            >
               Reset training
             </button>
           </div>

@@ -272,3 +272,26 @@ for (const caseId of ['ml-14', 'comparison-19']) {
     });
   });
 }
+
+test('copy answer includes the public sources', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    }),
+  );
+  await mock(page);
+  await ready(page);
+  await page.getByLabel('Your question').fill('What is the modeling status?');
+  await page.getByRole('button', { name: 'Get answer' }).click();
+  await page.getByRole('button', { name: 'Copy answer' }).click();
+  const copied = await page.locator('body').getAttribute('data-copied');
+  expect(copied).toContain(answer.answer);
+  expect(copied).toContain(answer.references[0].url);
+  await expect(page.locator('#site-toast')).toHaveText(
+    'Answer and sources copied',
+  );
+});

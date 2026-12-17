@@ -4,14 +4,19 @@ I built this Model Context Protocol (MCP) server to let compatible AI applicatio
 
 In an application that supports remote MCP servers, add a server or connection with this endpoint:
 
+export const endpoint = 'https://portfolio-api.jorgeaviles.net/mcp';
+
 <div className="endpoint-box">
-  <code className="mcp-endpoint">
-    https://portfolio-api.jorgeaviles.net/mcp
-  </code>
-  <button type="button" id="copy-endpoint" hidden>
+  <code className="mcp-endpoint">{endpoint}</code>
+  <button
+    type="button"
+    id="copy-endpoint"
+    data-copy={endpoint}
+    data-confirmation="MCP endpoint copied"
+    hidden
+  >
     Copy
   </button>
-  <span role="status"></span>
 </div>
 
 Choose **Streamable HTTP** and **no authentication**.
