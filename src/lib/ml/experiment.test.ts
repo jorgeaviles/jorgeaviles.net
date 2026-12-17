@@ -107,3 +107,18 @@ it('caps automatic updates and preserves deep-link anchors', () => {
   expect(lessonFromHash('#logistic-regression')).toBe(1);
   expect(lessonFromHash('#unknown')).toBe(0);
 });
+
+it('replays every gradient and stops at the fitted model for each lesson', () => {
+  for (const lesson of [0, 1] as const) {
+    const kind = lesson === 0 ? 'linear' : 'logistic';
+    const initial = labReducer(createLabState(), { type: 'navigate', lesson });
+    let state = labReducer(initial, { type: 'open-training' });
+    expect(state[kind].steps).toBe(0);
+    state = labReducer(state, { type: 'toggle-running' });
+    for (let i = 0; i < 100 && state.running; i++)
+      state = labReducer(state, { type: 'frame' });
+    expect(state.running).toBe(false);
+    expect(state[kind]).toEqual(initial[kind]);
+    expect(labReducer(state, { type: 'frame' })).toBe(state);
+  }
+});

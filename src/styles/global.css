@@ -1991,3 +1991,120 @@ strong {
     display: none;
   }
 }
+
+.lesson-switch,
+.training-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+.lesson-switch .lesson-instruction {
+  flex: 1 1 360px;
+  margin: 0;
+}
+.learning-lab .lesson-toggle {
+  color: var(--green);
+  border-color: var(--green);
+  font-weight: 600;
+}
+.training-bar {
+  padding: 12px 16px;
+  background: var(--light-green);
+  margin-top: 14px;
+  font-size: 14px;
+}
+.training-bar .training-feedback {
+  padding: 0;
+  margin: 0;
+  font-weight: 600;
+}
+.teaching .ranch-workspace {
+  align-items: start;
+}
+.training-readout {
+  min-width: 0;
+  background: var(--light-green);
+  padding: 12px 18px;
+  font-size: 14px;
+}
+.training-readout .ranch-result {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.training-readout .ranch-result strong {
+  font-size: 32px;
+}
+.training-readout .loss-history {
+  margin: 12px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.training-readout .loss-history p {
+  display: none;
+}
+.teaching > .ranch-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  align-items: start;
+  margin-top: 12px;
+}
+@media (min-width: 760px) {
+  .teaching .ranch-workspace {
+    grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 759px) {
+  .training-bar {
+    padding: 10px;
+    gap: 8px;
+  }
+  .training-bar .ml-actions {
+    gap: 6px;
+  }
+  .training-bar .ml-actions button {
+    font-size: 13px;
+    padding: 5px 8px;
+    flex: 1 1 70px;
+  }
+  .training-bar .ml-actions {
+    width: 100%;
+  }
+  .training-readout .loss-history {
+    margin-inline: auto;
+  }
+  .teaching .ranch-key {
+    font-size: 13px;
+  }
+}
+.ranch-training {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 640px) {
+  .ranch-training {
+    scroll-margin-top: 126px;
+  }
+}
+.compact-prediction {
+  display: none;
+}
+@media (max-width: 759px) {
+  .compact-prediction {
+    display: block;
+    color: var(--green);
+  }
+  .lesson-switch .lesson-instruction {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .lesson-switch {
+    gap: 8px;
+  }
+  .learning-lab .lesson-toggle {
+    font-size: 14px;
+  }
+}

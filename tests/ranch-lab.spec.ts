@@ -115,9 +115,7 @@ test('optional training uses real gradients, pauses on navigation and closing, a
       ),
     )
     .toBeGreaterThan(1);
-  await page
-    .getByText(/Watch the (line|classifier) learn from data/, { exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Use trained model' }).click();
   await page
     .getByText(/Watch the (line|classifier) learn from data/, { exact: true })
     .click();
@@ -128,7 +126,7 @@ test('optional training uses real gradients, pauses on navigation and closing, a
   await page
     .getByText(/Watch the (line|classifier) learn from data/, { exact: true })
     .click();
-  await expect(page.locator('.training-feedback')).toContainText('Step 600');
+  await expect(page.locator('.training-feedback')).toContainText('Step 0');
   await page.getByRole('link', { name: 'Predict profit', exact: true }).click();
   await page
     .getByText(/Watch the (line|classifier) learn from data/, { exact: true })
@@ -381,7 +379,7 @@ test('readable numeric training state and privacy framing remain quiet and coher
     page.getByRole('button', { name: 'Train automatically', exact: true }),
   ).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.loss-values dd').last()).toHaveText(
-    fmt(createLabState().linear.history.at(-1)!.loss),
+    fmt(createLabState().linear.history[0].loss),
   );
   await page
     .getByRole('button', { name: 'Train automatically', exact: true })
@@ -426,4 +424,37 @@ test('typed scenarios compare against a stable baseline and reset independently 
   await expect(page.getByTestId('profitability-prediction')).toHaveText(
     '92.2%',
   );
+});
+
+test('both training plots and loss curves change from zero while the fitted predictions remain available', async ({
+  page,
+}) => {
+  await open(page);
+  for (const classifier of [false, true]) {
+    if (classifier)
+      await page
+        .getByRole('link', { name: 'Profitability', exact: true })
+        .click();
+    const result = page.getByTestId(
+      classifier ? 'profitability-prediction' : 'profit-prediction',
+    );
+    const fitted = await result.innerText();
+    await page.getByText(/Watch the (line|classifier) learn from data/).click();
+    await expect(page.locator('.training-feedback')).toContainText('Step 0 ');
+    const plot = classifier
+      ? page.getByTestId('probability-field').locator('rect').first()
+      : page.getByTestId('prediction-line');
+    const attr = classifier ? 'fill' : 'y2';
+    const before = await plot.getAttribute(attr);
+    const curve = page.locator('.loss-history polyline');
+    const points = await curve.getAttribute('points');
+    await page.getByRole('button', { name: 'Train automatically' }).click();
+    await expect(plot).not.toHaveAttribute(attr, before!);
+    await expect(curve).not.toHaveAttribute('points', points!);
+    if (classifier)
+      await expect(page.getByTestId('decision-boundary')).toBeVisible();
+    await page.getByRole('button', { name: 'Pause training' }).click();
+    await page.getByRole('button', { name: 'Use trained model' }).click();
+    await expect(result).toHaveText(fitted);
+  }
 });
