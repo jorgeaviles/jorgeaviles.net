@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ScenarioInput } from './ScenarioInput';
+import { fixtures, developmentRanch } from '../../lib/ml/experiment';
 import {
-  fixtures,
-  MAX_UPDATES,
-  developmentRanch,
-} from '../../lib/ml/experiment';
-import { predictProfit, predictProfitability } from '../../lib/ml/ranches';
+  TRAINING_STEPS,
+  predictProfit,
+  predictProfitability,
+} from '../../lib/ml/ranches';
 import { dollars, fmt, pct } from '../../lib/ml/presentation';
 import type { LabController } from './useLabExperiment';
 import { ModelPlot } from './ModelPlot';
@@ -38,61 +38,73 @@ export function TrainingLesson({ state, dispatch }: LabController) {
   const inspected = state.inspected
     ? developmentRanch(state.inspected)
     : undefined;
-  const disabled = experiment.steps >= MAX_UPDATES;
-  return (
-    <div className="ranch-training">
-      <p className="lesson-instruction">
-        {logistic
-          ? 'Your cattle count carries over. Try raising feed cost to $1,300 with sales held steady.'
-          : 'Try 400 cattle. Type a value or move the slider to compare two predictions.'}
+  const training = state.training;
+  const workspace = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (training)
+      workspace.current?.scrollIntoView({
+        behavior: 'instant',
+        block: 'start',
+      });
+  }, [training]);
+  const total = TRAINING_STEPS[kind];
+  const complete = experiment.steps >= total;
+  const loss = experiment.history.at(-1)!.loss;
+  const improvement = 100 * (1 - loss / experiment.history[0].loss);
+  const prediction = logistic ? (
+    <>
+      <p>Chance of profitability</p>
+      <strong data-testid="profitability-prediction">{pct(chance)}</strong>
+      <p>
+        Predicted class:{' '}
+        <b>
+          {training && experiment.steps === 0
+            ? 'At the 50% threshold'
+            : chance >= 0.5
+              ? 'Profitable'
+              : 'Not profitable'}
+        </b>
       </p>
-      <div className="ranch-workspace">
-        <div className="ranch-controls">
-          <ScenarioInput
-            id="ranch-cattle"
-            label="Cattle sold annually"
-            min={50}
-            max={500}
-            unit="cattle"
-            value={state.cattle}
-            onChange={(v) => change('cattle', v)}
-          />
-          {logistic && (
-            <ScenarioInput
-              id="ranch-feed"
-              label="Feed cost per animal ($)"
-              min={400}
-              max={1400}
-              unit="dollars"
-              value={state.feed}
-              onChange={(v) => change('feed', v)}
-            />
-          )}
+    </>
+  ) : (
+    <>
+      <p>Predicted annual {profit < 0 ? 'loss' : 'profit'}</p>
+      <strong data-testid="profit-prediction">
+        {dollars(Math.abs(profit))}
+      </strong>
+    </>
+  );
+  const controls = (
+    <div className="ranch-controls">
+      <ScenarioInput
+        id="ranch-cattle"
+        label="Cattle sold annually"
+        min={50}
+        max={500}
+        unit="cattle"
+        value={state.cattle}
+        onChange={(v) => change('cattle', v)}
+      />
+      {logistic && (
+        <ScenarioInput
+          id="ranch-feed"
+          label="Feed cost per animal ($)"
+          min={400}
+          max={1400}
+          unit="dollars"
+          value={state.feed}
+          onChange={(v) => change('feed', v)}
+        />
+      )}
+      {!training && (
+        <>
           <div
             className="ranch-result"
             role="status"
             aria-live={state.running ? 'off' : 'polite'}
             aria-atomic="true"
           >
-            {logistic ? (
-              <>
-                <p>Chance of profitability</p>
-                <strong data-testid="profitability-prediction">
-                  {pct(chance)}
-                </strong>
-                <p>
-                  Predicted class:{' '}
-                  <b>{chance >= 0.5 ? 'Profitable' : 'Not profitable'}</b>
-                </p>
-              </>
-            ) : (
-              <>
-                <p>Predicted annual {profit < 0 ? 'loss' : 'profit'}</p>
-                <strong data-testid="profit-prediction">
-                  {dollars(Math.abs(profit))}
-                </strong>
-              </>
-            )}
+            {prediction}
             <p className="scenario-delta">
               {changed
                 ? delta === 0
@@ -125,7 +137,80 @@ export function TrainingLesson({ state, dispatch }: LabController) {
               Reset inputs
             </button>
           </div>
+        </>
+      )}
+    </div>
+  );
+  return (
+    <div
+      ref={workspace}
+      className={training ? 'ranch-training teaching' : 'ranch-training'}
+    >
+      <div className="lesson-switch">
+        <p className="lesson-instruction">
+          {training
+            ? logistic
+              ? 'Shading starts at 50%. Watch the dashed boundary move as the model learns.'
+              : 'Watch the line tilt from zero profit toward the observed ranches.'
+            : logistic
+              ? 'Sales carry over. Try $1,300 in feed costs per animal.'
+              : 'Try 400 cattle with the slider or number field.'}
+        </p>
+        <button
+          className="lesson-toggle"
+          onClick={() =>
+            dispatch({ type: training ? 'close-training' : 'open-training' })
+          }
+        >
+          {training
+            ? 'Use trained model'
+            : logistic
+              ? 'Watch the classifier learn from data'
+              : 'Watch the line learn from data'}
+        </button>
+      </div>
+      {training && (
+        <div className="training-bar">
+          <div className="ml-actions">
+            <button
+              className="ranch-primary"
+              aria-pressed={state.running}
+              onClick={() => {
+                if (complete) dispatch({ type: 'reset-model' });
+                dispatch({ type: 'toggle-running' });
+              }}
+            >
+              {state.running
+                ? 'Pause training'
+                : complete
+                  ? 'Replay training'
+                  : 'Train automatically'}
+            </button>
+            <button
+              disabled={complete || state.running}
+              onClick={() => dispatch({ type: 'step' })}
+            >
+              Train one step
+            </button>
+            <button onClick={() => dispatch({ type: 'reset-model' })}>
+              Reset training
+            </button>
+          </div>
+          <p
+            className="training-feedback"
+            role="status"
+            aria-live={state.running ? 'off' : 'polite'}
+          >
+            Step {experiment.steps} of {total} · {logistic ? 'Log loss' : 'MSE'}{' '}
+            {loss.toFixed(5)}
+            <span className="compact-prediction">
+              Prediction · {logistic ? pct(chance) : dollars(profit)}
+            </span>
+          </p>
         </div>
+      )}
+      <div className="ranch-workspace">
+        {!training && controls}
         <ModelPlot
           base={base}
           changed={changed}
@@ -135,7 +220,49 @@ export function TrainingLesson({ state, dispatch }: LabController) {
           feed={state.feed}
           inspected={inspected}
         />
+
+        {training && (
+          <div className="training-readout">
+            <div
+              className="ranch-result"
+              role="status"
+              aria-live={state.running ? 'off' : 'polite'}
+              aria-atomic="true"
+            >
+              {prediction}
+              <p>
+                {state.cattle} cattle
+                {logistic
+                  ? ' · ' + dollars(state.feed) + ' feed per animal'
+                  : ''}
+              </p>
+            </div>
+            <LossHistory experiment={experiment} logistic={logistic} />
+            <p className="fit-note">
+              {complete
+                ? 'Training complete. Use Replay to start again. '
+                : experiment.steps > 15 &&
+                    experiment.history.at(-2)!.loss - loss < 0.0001
+                  ? 'The fit is settling. Each step now reduces loss by less than 0.0001. '
+                  : ''}
+              {experiment.steps === 0
+                ? 'All weights start at zero. Choose Train automatically or advance one step.'
+                : 'Training loss is ' +
+                  improvement.toFixed(1) +
+                  '% lower than at step zero.'}
+            </p>
+          </div>
+        )}
       </div>
+      {training && (
+        <>
+          <h3>Try different inputs</h3>
+          <p>
+            Editing inputs pauses training. The model keeps its current weights.
+          </p>
+          {controls}
+        </>
+      )}
       <p className="lesson-takeaway">
         <b>{state.running ? 'Training changes the model.' : 'What changed?'}</b>{' '}
         {changed ? (
@@ -168,53 +295,11 @@ export function TrainingLesson({ state, dispatch }: LabController) {
           : 'Linear regression finds a relationship in observed data and uses it to predict a number.'}
       </p>
       <details
+        key={training ? 'training' : 'prediction'}
         className="ranch-details"
-        onToggle={(e) => {
-          if (!e.currentTarget.open) dispatch({ type: 'pause' });
-        }}
+        open={training}
       >
-        <summary>
-          {logistic
-            ? 'Watch the classifier learn from data'
-            : 'Watch the line learn from data'}
-        </summary>
-        <p>
-          The model starts fitted to 72 development ranches. Reset training to
-          keep your inputs and start with zero weights. Train one step at a time
-          and watch the error and prediction change.
-        </p>
-        <div className="ml-actions">
-          <button
-            disabled={disabled || state.running}
-            onClick={() => dispatch({ type: 'step' })}
-          >
-            Train one step
-          </button>
-          <button
-            disabled={disabled}
-            aria-pressed={state.running}
-            onClick={() => dispatch({ type: 'toggle-running' })}
-          >
-            {state.running ? 'Pause training' : 'Train automatically'}
-          </button>
-          <button onClick={() => dispatch({ type: 'reset-model' })}>
-            Reset training
-          </button>
-        </div>
-        <p
-          className="training-feedback"
-          role="status"
-          aria-live={state.running ? 'off' : 'polite'}
-        >
-          Step {experiment.steps} ·{' '}
-          {logistic ? 'Log loss' : 'MSE (scaled profit)'}{' '}
-          {fmt(experiment.history.at(-1)!.loss)}{' '}
-          {experiment.steps > 0 && (
-            <> · Previous error {fmt(experiment.history.at(-2)!.loss)}</>
-          )}
-          {experiment.steps >= MAX_UPDATES ? ' · Training limit reached' : ''}
-        </p>
-        <LossHistory experiment={experiment} logistic={logistic} />
+        <summary>Model details and ranch data</summary>
         <h3>How the model learns</h3>
         {logistic ? (
           <p>
