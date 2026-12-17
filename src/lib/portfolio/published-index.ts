@@ -57,6 +57,14 @@ export async function getPortfolioIndex() {
       passages: entry.passages,
     });
   }
+  for (const project of work.filter(
+    (entry) => entry.data.workType === 'project',
+  )) {
+    if (
+      !documents.some((doc) => doc.kind === 'project' && doc.id === project.id)
+    )
+      throw new Error('Missing curated project: ' + project.id);
+  }
   const payload = JSON.stringify(documents);
   const index: PortfolioIndex = {
     schemaVersion: 1,

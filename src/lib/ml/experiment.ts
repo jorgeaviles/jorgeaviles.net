@@ -106,6 +106,7 @@ export function labReducer(state: LabState, action: LabAction): LabState {
     const [min, max] = action.feature === 'cattle' ? [50, 500] : [400, 1400];
     return {
       ...state,
+      running: false,
       [action.feature]: Math.max(min, Math.min(max, Math.round(action.value))),
       inspected: null,
     };

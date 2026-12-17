@@ -1729,3 +1729,265 @@ strong {
     flex-direction: column;
   }
 }
+
+/* Shared page rhythm and navigation */
+.site-header nav {
+  flex-wrap: wrap;
+}
+.site-header nav a {
+  color: var(--green);
+  font-weight: 500;
+}
+.page-intro,
+.lab-page-intro {
+  border-left: 3px solid var(--green);
+  padding-left: clamp(16px, 2.5vw, 32px);
+  margin-block: clamp(26px, 4vw, 56px);
+  padding-block: 0;
+}
+.page-intro h1,
+.lab-page-intro h1 {
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.page-intro .intro-copy {
+  max-width: 64ch;
+}
+.prose h2 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.prose a:hover,
+.study-sections a:hover {
+  background: var(--light-green);
+  color: var(--green);
+}
+.editorial-grid {
+  justify-content: space-between;
+}
+.case-layout {
+  padding-top: 32px;
+}
+.case-layout .study-sections {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 28px;
+}
+.case-layout .study-sections a {
+  margin-block: 0;
+  min-height: 28px;
+  display: block;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.case-layout .aside-note {
+  align-self: start;
+}
+.endpoint-box,
+.scenario-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.endpoint-box {
+  padding: 18px;
+  background: var(--light-green);
+  color: var(--green);
+  margin-bottom: 18px;
+}
+.endpoint-box code {
+  flex: 1 1 245px;
+  min-width: 0;
+}
+.endpoint-box button,
+.scenario-actions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+}
+.endpoint-box button:hover,
+.scenario-actions button:hover {
+  background: var(--green);
+  color: white;
+}
+.question-flow {
+  padding: 6px 18px;
+  background: var(--light-green);
+  margin-block: 24px;
+}
+.work-row:hover {
+  background: var(--light-green);
+}
+@media (min-width: 960px) {
+  .compact-sections {
+    display: none;
+  }
+  .case-layout {
+    grid-template-columns: minmax(0, 690px) minmax(200px, 280px);
+  }
+  .case-layout .aside-note {
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 120px);
+    overflow: auto;
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+  }
+  .career-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 690px) minmax(148px, 260px);
+    gap: 32px;
+    justify-content: space-between;
+  }
+  .career-layout .reading-column {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .career-layout .career-navigation {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 108px;
+    align-self: start;
+    flex-direction: column;
+    border-left: 1px solid var(--line);
+    padding-left: 24px;
+  }
+}
+@media (max-width: 959px) {
+  .case-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .case-layout aside > .eyebrow:first-child,
+  .case-layout .study-sections {
+    display: none;
+  }
+  .compact-sections {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--green);
+  }
+  .compact-sections summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .compact-sections .study-sections {
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .case-layout .aside-divider {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .site-header nav {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .page-intro,
+  .lab-page-intro {
+    margin-block: 22px;
+  }
+  .portfolio-section {
+    padding-block: 28px;
+  }
+}
+
+/* Lab scenarios */
+.learning-lab .lesson-nav {
+  counter-reset: lesson;
+}
+.lesson-nav a {
+  counter-increment: lesson;
+}
+.lesson-nav a::before {
+  content: counter(lesson, decimal-leading-zero);
+  font: 12px var(--font-mono);
+  margin-right: 10px;
+}
+.ranch-controls {
+  background: var(--light-green);
+  padding: 20px;
+}
+.scenario-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 4px 8px;
+}
+.scenario-field label {
+  font-size: 15px;
+}
+.scenario-field input[type='number'] {
+  background: white;
+  border: 1px solid #708679;
+  min-height: 44px;
+  width: 100%;
+  text-align: center;
+  font: 600 16px var(--font-mono);
+  color: var(--green);
+}
+.scenario-field small,
+.scenario-field input[type='range'] {
+  grid-column: 1/-1;
+}
+.scenario-field small {
+  color: #893325;
+}
+.ranch-result {
+  border-top: 1px solid #a2b5aa;
+  padding-top: 6px;
+}
+.ranch-result strong {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.1;
+}
+.scenario-delta,
+.ranch-plot figcaption strong {
+  color: #235b88;
+  font-weight: 600;
+}
+.scenario-actions {
+  gap: 8px;
+}
+.scenario-actions button {
+  padding-inline: 10px;
+}
+.lesson-takeaway {
+  border-left: 3px solid var(--green);
+  padding: 12px 18px;
+  background: var(--light-green);
+}
+.ranch-details summary {
+  color: var(--green);
+  font-weight: 600;
+  cursor: pointer;
+}
+.training-feedback {
+  background: var(--light-green);
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1000px) {
+  .ranch-controls {
+    padding: 12px;
+  }
+  .ranch-result p {
+    margin: 3px 0;
+  }
+  .learning-lab .scenario-field input[type='range'] {
+    margin: 0;
+  }
+  .lesson-nav a::before {
+    display: none;
+  }
+}

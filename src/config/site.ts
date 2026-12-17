@@ -13,8 +13,9 @@ export const site = {
 } as const;
 
 export const navigation = [
-  { label: 'Projects', href: '/#projects' },
-  { label: 'Experience', href: '/#experience' },
-  { label: 'Education', href: '/#education' },
+  { label: 'Work', href: '/#projects' },
+  { label: 'Lab', href: '/lab/' },
+  { label: 'MCP', href: '/mcp/' },
+  { label: 'About', href: '/about/' },
   { label: 'Connect', href: '/#contact' },
 ] as const;

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ScenarioInput } from './ScenarioInput';
 import {
   fixtures,
   MAX_UPDATES,
@@ -14,6 +16,25 @@ export function TrainingLesson({ state, dispatch }: LabController) {
     experiment = state[kind];
   const profit = predictProfit(state.linear, state.cattle),
     chance = predictProfitability(state.logistic, state.cattle, state.feed);
+  const [base, setBase] = useState({ cattle: state.cattle, feed: state.feed });
+  const original = logistic
+    ? predictProfitability(state.logistic, base.cattle, base.feed)
+    : predictProfit(state.linear, base.cattle);
+  const delta = logistic
+    ? Math.round(
+        (Number((chance * 100).toFixed(1)) -
+          Number((original * 100).toFixed(1))) *
+          10,
+      ) / 10
+    : Math.round(profit) - Math.round(original);
+  const difference = logistic
+    ? Math.abs(delta).toFixed(1) + ' percentage points'
+    : dollars(Math.abs(delta));
+  const changed =
+    base.cattle !== state.cattle || (logistic && base.feed !== state.feed);
+  function change(feature: 'cattle' | 'feed', value: number) {
+    dispatch({ type: 'input', feature, value });
+  }
   const inspected = state.inspected
     ? developmentRanch(state.inspected)
     : undefined;
@@ -22,54 +43,30 @@ export function TrainingLesson({ state, dispatch }: LabController) {
     <div className="ranch-training">
       <p className="lesson-instruction">
         {logistic
-          ? 'Adjust cattle sales and feed costs to see how the estimated probability changes.'
-          : 'Move the cattle-sold slider to see how the model’s prediction changes.'}
+          ? 'Your cattle count carries over. Try raising feed cost to $1,300 with sales held steady.'
+          : 'Try 400 cattle. Type a value or move the slider to compare two predictions.'}
       </p>
       <div className="ranch-workspace">
         <div className="ranch-controls">
-          <label htmlFor="ranch-cattle">
-            Cattle sold annually{' '}
-            <output aria-hidden="true">{state.cattle}</output>
-          </label>
-          <input
+          <ScenarioInput
             id="ranch-cattle"
-            type="range"
-            min="50"
-            max="500"
-            step="1"
+            label="Cattle sold annually"
+            min={50}
+            max={500}
+            unit="cattle"
             value={state.cattle}
-            aria-valuetext={`${state.cattle} cattle`}
-            onChange={(e) =>
-              dispatch({
-                type: 'input',
-                feature: 'cattle',
-                value: +e.target.value,
-              })
-            }
+            onChange={(v) => change('cattle', v)}
           />
           {logistic && (
-            <>
-              <label htmlFor="ranch-feed">
-                Feed cost per animal{' '}
-                <output aria-hidden="true">{dollars(state.feed)}</output>
-              </label>
-              <input
-                id="ranch-feed"
-                type="range"
-                min="400"
-                max="1400"
-                step="1"
-                value={state.feed}
-                aria-valuetext={dollars(state.feed)}
-                onChange={(e) =>
-                  dispatch({
-                    type: 'input',
-                    feature: 'feed',
-                    value: +e.target.value,
-                  })
-                }
-              />
-            </>
+            <ScenarioInput
+              id="ranch-feed"
+              label="Feed cost per animal ($)"
+              min={400}
+              max={1400}
+              unit="dollars"
+              value={state.feed}
+              onChange={(v) => change('feed', v)}
+            />
           )}
           <div
             className="ranch-result"
@@ -96,14 +93,42 @@ export function TrainingLesson({ state, dispatch }: LabController) {
                 </strong>
               </>
             )}
+            <p className="scenario-delta">
+              {changed
+                ? delta === 0
+                  ? 'No change at this precision'
+                  : difference + (delta > 0 ? ' higher' : ' lower')
+                : 'Move a slider to compare'}
+            </p>
+            <p>
+              Baseline · {base.cattle} cattle
+              {logistic ? ' at ' + dollars(base.feed) + ' each' : ''} ·{' '}
+              {logistic ? pct(original) : dollars(original)}
+            </p>
           </div>
-          <p className="ranch-takeaway">
-            {logistic
-              ? 'The percentage is the model’s estimate of how likely this ranch is to make a profit. At 50% or above, it predicts “Profitable.”'
-              : 'The highlighted point is your prediction on the trained line.'}
-          </p>
+          <div className="scenario-actions">
+            <button
+              type="button"
+              onClick={() =>
+                setBase({ cattle: state.cattle, feed: state.feed })
+              }
+            >
+              Set baseline
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                change('cattle', base.cattle);
+                if (logistic) change('feed', base.feed);
+              }}
+            >
+              Reset inputs
+            </button>
+          </div>
         </div>
         <ModelPlot
+          base={base}
+          changed={changed}
           kind={kind}
           fit={experiment}
           cattle={state.cattle}
@@ -112,7 +137,32 @@ export function TrainingLesson({ state, dispatch }: LabController) {
         />
       </div>
       <p className="lesson-takeaway">
-        <b>What you learned:</b>{' '}
+        <b>{state.running ? 'Training changes the model.' : 'What changed?'}</b>{' '}
+        {changed ? (
+          <>
+            Sales{' '}
+            {base.cattle === state.cattle
+              ? 'stayed at ' + state.cattle
+              : 'went from ' + base.cattle + ' to ' + state.cattle}
+            {logistic && (
+              <>
+                {' '}
+                and feed cost{' '}
+                {base.feed === state.feed
+                  ? 'stayed at ' + dollars(state.feed)
+                  : 'went from ' +
+                    dollars(base.feed) +
+                    ' to ' +
+                    dollars(state.feed)}
+              </>
+            )}
+            .{' '}
+          </>
+        ) : null}{' '}
+        Both scenarios use the same model at step {experiment.steps}. Editing
+        inputs moves the cross. Training changes the{' '}
+        {logistic ? 'probability map' : 'line'} for both scenarios.{' '}
+        {logistic && 'At 50% or above the model predicts profitable. '}{' '}
         {logistic
           ? 'Logistic regression estimates the probability of a category, such as whether a ranch earns a profit.'
           : 'Linear regression finds a relationship in observed data and uses it to predict a number.'}
@@ -130,8 +180,8 @@ export function TrainingLesson({ state, dispatch }: LabController) {
         </summary>
         <p>
           The model starts fitted to 72 development ranches. Reset training to
-          start from zero, then watch actual gradient updates change its
-          predictions.
+          keep your inputs and start with zero weights. Train one step at a time
+          and watch the error and prediction change.
         </p>
         <div className="ml-actions">
           <button
@@ -158,7 +208,10 @@ export function TrainingLesson({ state, dispatch }: LabController) {
         >
           Step {experiment.steps} ·{' '}
           {logistic ? 'Log loss' : 'MSE (scaled profit)'}{' '}
-          {fmt(experiment.history.at(-1)!.loss)}
+          {fmt(experiment.history.at(-1)!.loss)}{' '}
+          {experiment.steps > 0 && (
+            <> · Previous error {fmt(experiment.history.at(-2)!.loss)}</>
+          )}
           {experiment.steps >= MAX_UPDATES ? ' · Training limit reached' : ''}
         </p>
         <LossHistory experiment={experiment} logistic={logistic} />

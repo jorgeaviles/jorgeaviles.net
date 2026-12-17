@@ -1,0 +1,15 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<nav class="study-sections" aria-label="In this case study">
+  {headings
+    .filter(({ depth }) => depth === 2)
+    .map(({ slug, text }) => (
+      <a href={`#${slug}`}>{text}</a>
+    ))}
+</nav>
