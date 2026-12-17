@@ -15,7 +15,7 @@ interface Props {
   entry: CollectionEntry<'work'>;
 }
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const related = (await getPublishedEntries('work')).filter(
   (item) => item.id !== entry.id && item.data.workType === 'project',
 );
@@ -31,6 +31,13 @@ const related = (await getPublishedEntries('work')).filter(
     description={entry.data.description}
   />
   {entry.data.overview && <ProjectOverview overview={entry.data.overview} />}
+  <nav class="study-sections" aria-label="In this case study">
+    {headings
+      .filter(({ depth }) => depth === 2)
+      .map(({ slug, text }) => (
+        <a href={`#${slug}`}>{text}</a>
+      ))}
+  </nav>
   <div class="editorial-grid">
     <article class="prose">
       <Content />
