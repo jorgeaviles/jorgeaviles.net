@@ -1,4 +1,4 @@
-I built this Model Context Protocol (MCP) server to let compatible AI applications explore my public projects and research through tools that return source-linked passages.
+I built a TypeScript service on Cloudflare Workers so visitors can check an AI answer against my original writing. The [website assistant](/ask/) and four read-only Model Context Protocol (MCP) tools share a curated collection of public passages.
 
 ## Connect an AI application
 
@@ -36,6 +36,17 @@ The [public implementation](https://github.com/jorgeaviles/jorgeaviles.net/tree/
 
 </details>
 
+## One question, two ways to check it
+
+**“Are predictive scores used in the Audit Portal?”** The modeling work is experimental. Integrating scores into the portal is still a proposal. [Check the project status](/work/machine-learning-audit-prioritization/).
+
+- **Website assistant.** My API retrieves passages and asks a model to select supporting evidence. I wrote evaluation cases to check that a status question finds the project status, since a training description alone could mislead a reader.
+- **MCP client.** A connected application can call `get_case_study` with the ID `machine-learning-audit-prioritization`. It receives approved passages and the original page link, then uses its own model to answer.
+
+During the Astro build, I check each selected passage against its source. If I edit a case study and the passage no longer matches, the build flags it.
+
+[View the implementation on GitHub](https://github.com/jorgeaviles/jorgeaviles.net/tree/main/workers/portfolio-api)
+
 ## Prompts for your MCP client
 
 - “Compare Jorge’s analytical data platform with the audit-tracking application. What did he build, and how do they fit together?”
@@ -69,20 +80,6 @@ Find relevant passages across projects, professional background, and research. F
 ### `get_research`
 
 Explore my faculty research experience, published acknowledgment, and original source links. Input: `{}`.
-
-## How I built the portfolio assistant
-
-I wanted a visitor to be able to ask about my work and check the answer against the page I wrote. During the Astro build, I check each selected passage against its source. If I edit a case study and the passage no longer matches, the build flags it.
-
-The TypeScript API retrieves passages for a question and asks a model to select supporting evidence. I wrote evaluation cases that pair questions with the passages an answer should use. For example, a question about whether predictive scores are in use needs the passage about project status. A description of how I trained a model alone would leave that question unanswered.
-
-The TypeScript service runs on Cloudflare Workers and exposes four read-only tools for finding projects, retrieving case studies, searching the portfolio, and exploring research. It validates tool inputs, limits requests and responses, and returns links to the original pages.
-
-[Explore the project case studies](/work/) · [View the MCP implementation](https://github.com/jorgeaviles/jorgeaviles.net/tree/main/workers/portfolio-api)
-
-<a className="button" href="/ask/">
-  Ask a question about my work
-</a>
 
 ## Public content and privacy
 

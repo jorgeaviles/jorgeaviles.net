@@ -1,6 +1,6 @@
 ---
 title: Bringing AI into the Audit Portal
-description: I connected a Microsoft Foundry agent to analytical tools and built Blazor components that let auditors check answers against their sources.
+description: I connected a Microsoft Foundry agent to Synapse through a read-only C# MCP server. In Blazor, auditors can check figures and review passages retrieved from documents.
 category: AI engineering
 order: 2
 featured: true
@@ -44,11 +44,29 @@ A language model can help explain a passage. For a billing total, I want the dat
       Protocol (MCP) server runs the corresponding query against Azure Synapse.
     </li>
     <li>
-      <strong>Results for review</strong> March came to $8,000 and April to
-      $8,600. The reviewer can check both figures alongside the explanation of
-      the $600 increase.
+      <strong>Results for review</strong> April billing increased by $600
+      (7.5%). The reviewer can check the calculation against both totals.
     </li>
   </ol>
+  <div className="billing-comparison">
+    <span>March</span>
+    <meter
+      aria-label="March billing in dollars"
+      min="0"
+      max="10000"
+      value="8000"
+    />
+    <b>$8,000</b>
+    <span>April</span>
+    <meter
+      aria-label="April billing in dollars"
+      min="0"
+      max="10000"
+      value="8600"
+    />
+    <b>$8,600</b>
+  </div>
+  <figcaption>Synthetic billing totals in dollars</figcaption>
 </figure>
 
 I chose a set of specific operations so I could define what each tool accepts and what it returns. The agent can ask for a metric without writing SQL. The database can establish the change in the total. Explaining why it changed takes more evidence.

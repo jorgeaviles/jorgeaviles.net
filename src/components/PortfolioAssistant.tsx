@@ -6,6 +6,7 @@ import { LIMITS, type AskResponse } from '../lib/portfolio/types';
 
 const mlQuestion = 'How did Jorge use Spark ML for audit prioritization?';
 const suggestions = [
+  'How does Jorge use a Foundry agent and embeddings to retrieve documents?',
   mlQuestion,
   'What did Jorge build with Blazor?',
   'What was his contribution to the cattle-ranch research?',
@@ -71,7 +72,7 @@ export default function PortfolioAssistant({
           ? 'Please enter one question of 1–500 characters using plain text.'
           : reason === 'rate_limited'
             ? 'The request limit has been reached. Wait a minute before submitting again, or browse the source pages below.'
-            : 'The assistant is unavailable or its free allowance has been reached. You can browse the source pages below. Wait a minute before submitting again.',
+            : 'An answer is unavailable right now. Browse the source pages below or try again in a minute.',
       );
       setWaitUntil(Date.now() + (reason === 'invalid' ? 5_000 : 60_000));
     } finally {

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configuredEndpoint, PUBLIC_API, requestAnswer } from './client';
+import sources from '../../content/portfolio-assistant.json';
 const answer = {
   status: 'answered',
   answer: 'Approved source text.',
@@ -9,6 +10,19 @@ const answer = {
 const signal = () => new AbortController().signal;
 afterEach(() => vi.unstubAllGlobals());
 describe('public assistant client boundary', () => {
+  it.each(sources)(
+    'accepts the approved citation $path',
+    async ({ title, path }) => {
+      const cited = {
+        ...answer,
+        references: [{ title, url: 'https://jorgeaviles.net' + path }],
+      };
+      vi.stubGlobal('fetch', async () => Response.json(cited));
+      await expect(
+        requestAnswer(PUBLIC_API, 'Describe this project', signal()),
+      ).resolves.toEqual(cited);
+    },
+  );
   it('is disabled by default and allows only the dedicated HTTPS endpoint', () => {
     expect(configuredEndpoint(undefined)).toBeNull();
     expect(configuredEndpoint(PUBLIC_API)).toBe(PUBLIC_API);

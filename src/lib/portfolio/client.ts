@@ -3,6 +3,7 @@ import { LIMITS, type AskResponse, type Reference } from './types';
 export const PUBLIC_API = 'https://portfolio-api.jorgeaviles.net/ask';
 const sourcePaths = new Set([
   '/about/',
+  '/work/applied-ai/',
   '/research/',
   '/work/analytical-applications/',
   '/work/analytical-data-platforms/',
