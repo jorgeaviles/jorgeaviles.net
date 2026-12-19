@@ -54,6 +54,27 @@ async function accessible(page: Page) {
     ),
   ).toBe(true);
 }
+test('Foundry answers link to the AI case study', async ({ page }) => {
+  const url = 'https://jorgeaviles.net/work/applied-ai/';
+  await mock(page, {
+    ...answer,
+    answer: 'Jorge uses a versioned Microsoft Foundry agent.',
+    references: [{ title: 'Bringing AI into the Audit Portal', url }],
+  });
+  await ready(page);
+  await page
+    .getByRole('button', {
+      name: 'How does Jorge use a Foundry agent and embeddings to retrieve documents?',
+    })
+    .click();
+  await expect(page.locator('.assistant-result')).toContainText(
+    'Foundry agent',
+  );
+  await expect(page.locator('.assistant-result a').first()).toHaveAttribute(
+    'href',
+    url,
+  );
+});
 test('one deliberate keyboard submission returns cited passages and fits the viewport', async ({
   page,
 }, testInfo) => {
@@ -151,7 +172,7 @@ test('rate limits and quota failures never automatically retry or bypass cooldow
   await page.unroute(endpoint);
   const later = await mock(page, answer, 503);
   await page.getByRole('button', { name: 'Get answer', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('free allowance');
+  await expect(page.getByRole('status')).toContainText('unavailable');
   await page.clock.fastForward(61_000);
   expect(later).toHaveLength(1);
 });

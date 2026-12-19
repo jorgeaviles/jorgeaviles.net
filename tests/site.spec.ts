@@ -30,7 +30,7 @@ const routes = [
   },
   { path: '/lab/', heading: 'Predicting profitability' },
   { path: '/contact/', heading: 'Let’s connect.' },
-  { path: '/mcp/', heading: 'Connect to the work.' },
+  { path: '/mcp/', heading: 'Portfolio MCP server' },
   { path: '/ask/', heading: 'A question about the work?' },
   { path: '/colophon/', heading: 'A small site, built with care.' },
   { path: '/privacy/', heading: 'Privacy & measurement.' },
